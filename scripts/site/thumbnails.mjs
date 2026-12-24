@@ -49,15 +49,15 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // The demo with a margin, in the cards' aspect ratio. Stories center their
 // demo; one that fills the stage reports no size and keeps the whole frame.
 // At least 600px wide, so the ~300px cards get two pixels per point.
-function crop(size) {
-  if (!size) return { x: 0, y: 0, ...VIEW };
+function crop(size, view = VIEW) {
+  if (!size) return { x: 0, y: 0, ...view };
   let width = Math.max(size.width + 80, 600);
   let height = Math.max(size.height + 80, width / ASPECT);
   width = Math.max(width, height * ASPECT);
-  const scale = Math.min(1, VIEW.width / width, VIEW.height / height);
+  const scale = Math.min(1, view.width / width, view.height / height);
   width *= scale;
   height *= scale;
-  return { x: (VIEW.width - width) / 2, y: (VIEW.height - height) / 2, width, height };
+  return { x: (view.width - width) / 2, y: (view.height - height) / 2, width, height };
 }
 
 // SwiftShader gives headless Chromium a software WebGL2 to fall back on.
@@ -90,10 +90,24 @@ for (const dark of [false, true]) {
   for (const c of selected) {
     panicked = false;
     try {
+      await page.setViewportSize(VIEW);
       await page.evaluate((slug) => window.pinkui.show(slug), c.slug);
       await page.waitForTimeout(wait);
       if (!panicked) {
-        const clip = crop(await page.evaluate(() => window.pinkui.size()));
+        let view = VIEW;
+        let size = await page.evaluate(() => window.pinkui.size());
+        // A fixed content story can exceed the initial stage. Capture the
+        // complete layout at its reported size rather than clipping the
+        // centered top/bottom. A bounded canvas avoids accidental growth
+        // from a fill-stage or dynamically animated story.
+        if (size && (size.width + 80 > VIEW.width || size.height + 80 > VIEW.height)) {
+          const height = Math.min(1280, Math.ceil(Math.max(VIEW.height, size.height + 80, (size.width + 80) / ASPECT)));
+          view = { width: Math.ceil(height * ASPECT), height };
+          await page.setViewportSize(view);
+          await page.waitForTimeout(300);
+          size = await page.evaluate(() => window.pinkui.size()) ?? size;
+        }
+        const clip = crop(size, view);
         await page.screenshot({ path: path.join(out, `${c.slug}-${theme}.jpg`), type: 'jpeg', quality: 85, clip });
       }
     } catch (error) {
@@ -116,4 +130,7 @@ if (panics.length) {
   console.error(`\n${panics.length} panic(s) in the browser:\n${panics.join('\n')}`);
   process.exit(1);
 }
-if (failures) console.error(`\n${failures} thumbnail(s) could not be taken.`);
+if (failures) {
+  console.error(`\n${failures} thumbnail(s) could not be taken.`);
+  process.exit(1);
+}

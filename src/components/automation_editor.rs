@@ -1762,7 +1762,7 @@ fn schedule_group(ctx: &Ctx, draft: &AutomationDraft, cx: &App) -> Stateful<Div>
                     )),
             )
             .child(pink::row_description(
-                "Wakes only on meaningful changes. PINK never posts GitHub comments.",
+                "Wakes only on meaningful changes. The automation never posts GitHub comments.",
                 t,
             )),
     };

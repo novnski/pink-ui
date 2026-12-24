@@ -81,7 +81,7 @@ const ACTIVITY_ICON: f32 = 14.;
 /// The composer chip's ghost label (Pink pickers.rs `skeleton_bar(56.0)`).
 const GHOST_LABEL_W: f32 = 56.;
 /// The splash's status line (Pink loaders.rs `splash_overlay`).
-const SPLASH_LABEL: &str = "Setting up PINK environment";
+const SPLASH_LABEL: &str = "Preparing your workspace";
 
 /// One of Pink's loaders.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

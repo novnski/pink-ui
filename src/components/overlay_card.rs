@@ -13,11 +13,11 @@ mod package {
 }
 pub use package::*;
 
-use gpui::{AnyView, App, IntoElement, Window, div, prelude::*, px};
+use gpui::{AnyView, App, FocusHandle, Window, div, prelude::*, px};
 
 use crate::{
     motion,
-    pink::{self, ButtonKind, ControlSize, Pink, TextStyle, TypeStyleExt},
+    pink::{self, ButtonKind, ControlSize, Pink},
     story,
 };
 
@@ -65,94 +65,74 @@ pub fn modal_warning(t: &Pink) -> ModalWarning {
     }
 }
 
+struct Demo {
+    open: bool,
+    archived: bool,
+    trigger: FocusHandle,
+    cancel: FocusHandle,
+}
+
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
-    story::view(cx, |_, cx| {
+    story::view(cx, |window, cx| {
         let t = Pink::get(cx);
-        let tooltip = |label: &'static str| {
-            text_tooltip(&tooltip_style(&t), t.text, label).type_style(TextStyle::Caption)
+        let state = window.use_keyed_state("overlay-demo", cx, |_, cx| Demo {
+            open: false,
+            archived: false,
+            trigger: cx.focus_handle(),
+            cancel: cx.focus_handle(),
+        });
+        let (open, archived, trigger, cancel) = {
+            let d = state.read(cx);
+            (d.open, d.archived, d.trigger.clone(), d.cancel.clone())
         };
-        let popup_row = |key: &'static str, label: &'static str, active: bool| {
-            pink::menu_row(key, active, &t)
-                .rounded(px(STACK_POPUP_ROW_RADIUS))
-                .child(label)
-        };
+        let opener = state.clone();
+        let canceler = state.clone();
+        let confirm = state.clone();
+        let escape = state.clone();
         let warning = modal_warning(&t);
-        div()
-            .w(px(520.))
-            .flex()
-            .flex_col()
-            .gap(px(28.))
-            .text_color(t.text)
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_start()
-                    .gap(px(16.))
-                    .child(tooltip("Copy message"))
-                    .child(tooltip(
-                        "Approve for me: PINK runs edits and commands in this project without asking",
-                    )),
-            )
-            .child(
-                pink::modal_scrim(&t).h(px(260.)).rounded(px(12.)).child(
-                    motion::dialog_in(
-                        "overlay-card-dialog",
-                        div().child(
-                            pink::dialog_card(&t)
-                                .child(pink::dialog_title("Send findings to Main?", &t))
-                                .child(div().mt(px(6.)).child(pink::dialog_body(
-                                    "Main gets the three findings as a note. Nothing runs until you send it a message.",
-                                    &t,
-                                )))
-                                .child(
-                                    warning_notice(&warning)
-                                        .mt(px(12.))
-                                        .px(px(10.))
-                                        .py(px(8.))
-                                        .rounded(px(8.))
-                                        .text_size(px(12.))
-                                        .child("Main changed since this chat forked."),
-                                )
-                                .child(
-                                    div()
-                                        .mt(px(16.))
-                                        .flex()
-                                        .flex_row()
-                                        .justify_end()
-                                        .gap(px(8.))
-                                        .child(
-                                            pink::button(
-                                                "overlay-card-cancel",
-                                                ButtonKind::Ghost,
-                                                ControlSize::Lg,
-                                                &t,
-                                            )
-                                            .child("Cancel"),
-                                        )
-                                        .child(
-                                            pink::button(
-                                                "overlay-card-send",
-                                                ButtonKind::Primary,
-                                                ControlSize::Lg,
-                                                &t,
-                                            )
-                                            .child("Send findings"),
-                                        ),
-                                ),
-                        ),
-                    ),
-                ),
-            )
-            .child(
-                pink::stack_popup_card(&t)
-                    .w_full()
-                    .flex()
-                    .flex_col()
-                    .child(popup_row("overlay-card-popup-0", "/review", true))
-                    .child(popup_row("overlay-card-popup-1", "/rewind", false))
-                    .child(popup_row("overlay-card-popup-2", "/fork", false)),
-            )
-            .into_any_element()
+        pink::section_card(&t).w_full().max_w(px(520.0))
+            .child(div().p(px(16.0)).flex().flex_col().gap(px(6.0))
+                .child(div().text_color(t.text).child("Confirmation dialog"))
+                .child(div().text_size(px(12.0)).text_color(t.readable_muted(0.9)).child("Try a reversible action with an explicit confirmation. Hover the action to see its tooltip.")))
+            .child(div().relative().h(px(260.0)).flex().items_center().justify_center()
+                .when(!open, |el| el.child(div().flex().items_center().gap(px(12.0))
+                    .child(div().text_color(t.text).child(if archived { "Collection archived" } else { "Research collection" }))
+                    .child(pink::button("overlay-card-open", ButtonKind::Secondary, ControlSize::Lg, &t)
+                        .track_focus(&trigger).tooltip(pink::text_tooltip(if archived { "Return to active collections" } else { "Move to the archive" }))
+                        .child(if archived { "Restore" } else { "Archive…" })
+                        .on_click(move |_, window, cx| opener.update(cx, |d, cx| {
+                            if d.archived { d.archived = false; } else {
+                                d.open = true;
+                                let target = d.cancel.clone();
+                                window.on_next_frame(move |window, cx| window.focus(&target, cx));
+                            }
+                            cx.notify();
+                        })))))
+                .when(open, |el| el.child(pink::modal_scrim(&t).child(
+                    motion::dialog_in("overlay-card-dialog", div().child(pink::dialog_card(&t)
+                        .id("overlay-archive-dialog").role(gpui::Role::Dialog).aria_label("Archive collection")
+                        .on_key_down(move |event, window, cx| {
+                            if event.keystroke.key == "escape" {
+                                escape.update(cx, |d, cx| {
+                                    d.open = false;
+                                    let target = d.trigger.clone();
+                                    window.on_next_frame(move |window, cx| window.focus(&target, cx));
+                                    cx.notify();
+                                });
+                                cx.stop_propagation();
+                            }
+                        })
+                        .child(pink::dialog_title("Archive this collection?", &t))
+                        .child(div().mt(px(6.0)).child(pink::dialog_body("The collection will disappear from the active list. You can restore it at any time.", &t)))
+                        .child(warning_notice(&warning).mt(px(12.0)).p(px(8.0)).rounded(px(8.0)).text_size(px(12.0)).child("Only the collection is archived; documents remain intact."))
+                        .child(div().mt(px(16.0)).flex().items_center().justify_end().gap(px(8.0))
+                            .child(pink::button("overlay-card-cancel", ButtonKind::Ghost, ControlSize::Lg, &t)
+                                .track_focus(&cancel).child("Cancel").on_click(move |_, window, cx| canceler.update(cx, |d,cx| {
+                                    d.open = false; let target = d.trigger.clone(); window.on_next_frame(move |window,cx| window.focus(&target,cx)); cx.notify();
+                                })))
+                            .child(pink::button("overlay-card-archive", ButtonKind::Primary, ControlSize::Lg, &t)
+                                .child("Archive").on_click(move |_, window, cx| confirm.update(cx, |d,cx| {
+                                    d.open = false; d.archived = true; let target = d.trigger.clone(); window.on_next_frame(move |window,cx| window.focus(&target,cx)); cx.notify();
+                                }))))))))))
     })
 }

@@ -11,40 +11,102 @@ mod package {
 }
 pub use package::*;
 
-use gpui::{AnyView, App, Window, div, prelude::*, px};
+use gpui::{AnyView, App, Window, prelude::*, px};
 
 use crate::{
-    pink::{FillTier, Pink},
+    pink::{self, Pink},
     story,
 };
 
 pub const NAME: &str = "Switch";
 pub const DESCRIPTION: &str = "A two-state switch with a sliding thumb, semantic selected track and host-controlled animation.";
 
+struct Demo {
+    notifications: bool,
+    sync: bool,
+}
+
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
-    story::view(cx, |_, cx| {
+    story::view(cx, |window, cx| {
         let t = Pink::get(cx);
-        let off = if t.dark {
-            t.fill(FillTier::Primary)
-        } else {
-            t.text_muted.opacity(0.45)
+        let state = window.use_keyed_state("switch-demo", cx, |_, _| Demo {
+            notifications: false,
+            sync: true,
+        });
+        let (notifications, sync) = {
+            let state = state.read(cx);
+            (state.notifications, state.sync)
         };
-        let at = |progress: f32| {
-            switch(
-                &SwitchStyle {
-                    track: crate::motion::mix(off, t.accent_strong, progress),
-                    knob: gpui::white(),
-                },
-                progress,
+        let notify = state.clone();
+        let sync_state = state.clone();
+        pink::section_card(&t)
+            .w_full()
+            .max_w(px(420.0))
+            .child(pink::section_header("Preferences", None, &t))
+            .child(
+                pink::card_row(true, &t)
+                    .child(pink::row_text(
+                        "Notifications",
+                        Some(if notifications { "Enabled" } else { "Paused" }.into()),
+                        &t,
+                    ))
+                    .child(
+                        pink::row_controls().child(
+                            pink::switch_control(
+                                "demo-notifications",
+                                "Notifications",
+                                notifications,
+                                &t,
+                            )
+                            .on_click(move |_, _, cx| {
+                                notify.update(cx, |d, cx| {
+                                    d.notifications = !d.notifications;
+                                    cx.notify();
+                                })
+                            }),
+                        ),
+                    ),
             )
-        };
-        div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .gap(px(16.0))
-            .child(at(0.0))
-            .child(at(0.5))
-            .child(at(1.0))
+            .child(
+                pink::card_row(false, &t)
+                    .child(pink::row_text(
+                        "Sync across devices",
+                        Some(
+                            if sync {
+                                "Changes sync automatically"
+                            } else {
+                                "Keep changes on this device"
+                            }
+                            .into(),
+                        ),
+                        &t,
+                    ))
+                    .child(
+                        pink::row_controls().child(
+                            pink::switch_control("demo-sync", "Sync across devices", sync, &t)
+                                .on_click(move |_, _, cx| {
+                                    sync_state.update(cx, |d, cx| {
+                                        d.sync = !d.sync;
+                                        cx.notify();
+                                    })
+                                }),
+                        ),
+                    ),
+            )
+            .child(
+                pink::card_row(false, &t)
+                    .child(pink::row_text(
+                        "Background updates",
+                        Some("Managed by your organization".into()),
+                        &t,
+                    ))
+                    .child(pink::row_controls().child(pink::switch_control_disabled(
+                        "demo-background",
+                        "Background updates",
+                        false,
+                        "Managed by your organization",
+                        &t,
+                    ))),
+            )
     })
 }

@@ -10,9 +10,12 @@ mod package {
 }
 pub use package::*;
 
-use gpui::{AnyView, App, IntoElement, SharedString, Window, div, prelude::*, px, svg};
+use gpui::{AnyView, App, IntoElement, Role, SharedString, Window, div, prelude::*, px, svg};
 
-use crate::{pink::Pink, story};
+use crate::{
+    pink::{self, Pink},
+    story,
+};
 
 pub const NAME: &str = "Trigger Chip";
 pub const DESCRIPTION: &str =
@@ -21,7 +24,6 @@ pub const DESCRIPTION: &str =
 const ICON_DEEP: &str = "icons/chat-composer/brain.svg";
 const ICON_BOLT: &str = "icons/chat-composer/bolt-fast.svg";
 const ICON_SHIELD_CHECK: &str = "icons/chat-composer/shield-check.svg";
-const ICON_UNLOCKED: &str = "icons/chat-composer/lock-keyhole-unlocked.svg";
 
 /// One chip drawn by the package with the kit's tokens (`hovered` shows the
 /// wash a pointer would fade in).
@@ -76,46 +78,146 @@ pub fn chip(
     )
 }
 
+#[derive(Default)]
+struct Demo {
+    open: Option<usize>,
+    quality: usize,
+    visibility: usize,
+}
+
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
-    story::view(cx, |_, cx| {
+    story::view(cx, |window, cx| {
         let t = Pink::get(cx);
-        div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .gap(px(4.0))
-            .child(chip(
-                "story-model",
-                ICON_DEEP,
-                None,
-                Some("Opus 5.5"),
-                Some("Medium"),
+        let state = window.use_keyed_state("chip-demo", cx, |_, _| Demo::default());
+        let (open, quality, visibility) = {
+            let d = state.read(cx);
+            (d.open, d.quality, d.visibility)
+        };
+        let quality_options = ["Balanced", "Detailed", "Quick"];
+        let visibility_options = ["Private", "Team"];
+        let make = |index, icon: &'static str, label: &str, suffix: Option<&str>| {
+            let state = state.clone();
+            pink::trigger_chip_with(
+                format!("demo-chip-{index}"),
+                TriggerChipContent {
+                    icon: Some(
+                        svg()
+                            .path(icon)
+                            .size(Units::Pixels.len(ICON))
+                            .text_color(t.readable_muted(0.9))
+                            .into_any_element(),
+                    ),
+                    attention: None,
+                    label: Some(ChipLabel::Text(label.to_string().into())),
+                    badge: None,
+                    suffix: suffix.map(|s| SharedString::from(s.to_string())),
+                    icon_only: false,
+                },
                 true,
-                false,
-                false,
+                open == Some(index),
                 &t,
-            ))
-            .child(chip(
-                "story-access",
-                ICON_SHIELD_CHECK,
-                None,
-                Some("Approve for me"),
-                None,
-                false,
-                false,
-                true,
-                &t,
-            ))
-            .child(chip(
-                "story-access-short",
-                ICON_UNLOCKED,
-                Some(t.warning),
-                None,
-                None,
-                false,
-                true,
-                false,
-                &t,
-            ))
+            )
+            .aria_label(label.to_string())
+            .on_click(move |_, _, cx| {
+                state.update(cx, |d, cx| {
+                    d.open = if d.open == Some(index) {
+                        None
+                    } else {
+                        Some(index)
+                    };
+                    cx.notify();
+                })
+            })
+        };
+        let mut choices = pink::popover_card(&t).w_full();
+        let ring = t.focus_ring();
+        if let Some(index) = open {
+            let options: &[&str] = if index == 0 {
+                &quality_options
+            } else {
+                &visibility_options
+            };
+            for (i, label) in options.iter().enumerate() {
+                let state = state.clone();
+                choices = choices.child(
+                    pink::menu_row(
+                        format!("chip-option-{index}-{i}"),
+                        if index == 0 {
+                            i == quality
+                        } else {
+                            i == visibility
+                        },
+                        &t,
+                    )
+                    .role(Role::Button)
+                    .aria_label(*label)
+                    .aria_selected(if index == 0 {
+                        i == quality
+                    } else {
+                        i == visibility
+                    })
+                    .tab_index(0)
+                    .focus_visible(move |style| pink::focus_ring(style, ring))
+                    .on_key_down(pink::swallow_activation_key)
+                    .child(*label)
+                    .on_click(move |_, _, cx| {
+                        state.update(cx, |d, cx| {
+                            if index == 0 {
+                                d.quality = i;
+                            } else {
+                                d.visibility = i;
+                            }
+                            d.open = None;
+                            cx.notify();
+                        })
+                    }),
+                );
+            }
+        }
+        let close = state.clone();
+        pink::section_card(&t)
+            .w_full()
+            .max_w(px(380.0))
+            .p(px(16.0))
+            .gap(px(12.0))
+            .id("chip-preview")
+            .on_key_down(move |event, _, cx| {
+                if event.keystroke.key == "escape" {
+                    close.update(cx, |d, cx| {
+                        d.open = None;
+                        cx.notify();
+                    });
+                    cx.stop_propagation();
+                }
+            })
+            .child(div().text_color(t.text).child("Export settings"))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.0))
+                    .child(make(
+                        0,
+                        ICON_DEEP,
+                        "Quality",
+                        Some(quality_options[quality]),
+                    ))
+                    .child(make(
+                        1,
+                        ICON_SHIELD_CHECK,
+                        visibility_options[visibility],
+                        None,
+                    )),
+            )
+            .when(open.is_some(), |el| el.child(choices))
+            .child(
+                div()
+                    .text_size(px(12.0))
+                    .text_color(t.readable_muted(0.9))
+                    .child(format!(
+                        "{} quality, {} export",
+                        quality_options[quality], visibility_options[visibility]
+                    )),
+            )
     })
 }

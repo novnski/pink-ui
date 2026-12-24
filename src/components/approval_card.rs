@@ -199,7 +199,7 @@ impl ApprovalRequest {
         self
     }
 
-    /// PINK picks `decision` after `after` unless someone answers first.
+    /// The fallback selects `decision` after `after` unless someone answers first.
     pub fn auto_answer(mut self, decision: Decision, after: Duration) -> Self {
         self.auto_answer = Some((decision, after));
         self
@@ -239,10 +239,10 @@ impl ApprovalRequest {
 
 /// How an answered request reads in the transcript chip (Pink: transcript.rs
 /// `rows_for_entry`, `MessagePart::Input`): its header, plus " · no reply in
-/// time, PINK picked …" when the auto answer fired.
+/// time, the fallback selected …" when the auto answer fired.
 fn record_value(header: &str, label: &str, by_pink: bool) -> String {
     if by_pink {
-        format!("{header}: no reply in time, PINK picked {label}")
+        format!("{header}: no reply in time, the fallback selected {label}")
     } else {
         header.to_string()
     }
@@ -682,7 +682,7 @@ fn question_panel(
     let countdown = s.left().zip(s.auto).map(|(left, auto)| {
         let seconds = left.as_millis().div_ceil(1000);
         format!(
-            "PINK picks {} in {seconds}s unless you answer",
+            "The fallback selects {} in {seconds}s unless you answer",
             s.label_of(auto)
         )
     });
@@ -910,7 +910,7 @@ mod tests {
         );
         assert_eq!(
             record_value("Approve command", "Deny", true),
-            "Approve command: no reply in time, PINK picked Deny"
+            "Approve command: no reply in time, the fallback selected Deny"
         );
     }
 

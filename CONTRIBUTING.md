@@ -102,17 +102,17 @@ The entity lives as long as the component keeps rendering.
 
 ### Colors and sizes
 
-- Start a render with `let t = Pink::get(cx);`: the app's tokens for the active
+- Start a render with `let t = design::Tokens::get(cx);`: the library's tokens for the active
   light/dark mode (surfaces, text tiers, borders, fills, accent, status). Never
   hard-code colors; secondary text goes through `t.readable_muted(..)` and
   friends, fills through `t.fill(FillTier::…)`, edges through `t.border`,
   `t.separator(..)` or `t.hairline(..)`.
 - Sizes come from Pink's ladders: `pink::radius`, `pink::space`, `pink::text`
   and `TextStyle`, `pink::icon_size`, `ControlSize`, and the `layout`
-  constants. Use exact px only when Pink's source does.
+  constants. Use exact pixels only for intentionally fixed geometry; scale text and hit areas with the interface size.
 - Set `.font_family(pink::SANS)` (Geist) on the component's root; `pink::MONO`
   for code and figures that need it.
-- Elevation is Pink's: `t.menu_shadows()`, `t.tooltip_shadows()`,
+- Use the shared elevation tokens: `t.menu_shadows()`, `t.tooltip_shadows()`,
   `pink::shadow_sm/md/lg()`. In-flow cards have none. Focus is
   `.focus_visible(move |s| pink::focus_ring(s, ring))` with
   `let ring = t.focus_ring();`.
@@ -123,19 +123,19 @@ The entity lives as long as the component keeps rendering.
 
 ### Hover, focus and motion
 
-- Hover colors **ease** like Pink's: use `HoverFill` (`.hover_fill`,
+- Hover colors **ease** with the shared motion presets: use `HoverFill` (`.hover_fill`,
   `.hover_fill_fg`, `.hover_fg`, `.hover_border`, `.hover_opacity`) on an
   element with an `.id(…)`, keyed uniquely (`format!("{id}-row-{ix}")`). For
   child colors that follow the row's hover (an icon brightening), read
   `motion::hover_blend(&key, rest, hover)`.
-- Use Pink's presets for the job: `HOVER_FADE` for hovers, `menu_in_from` /
+- Use the shared presets for the job: `HOVER_FADE` for hovers, `menu_in_from` /
   `menu_out` for menus, `DISCLOSURE` for folds, `QUICK` for thumbs and
   chevrons, `STATUS_SWAP` for a changing label, `TOOL_ROW_REVEAL` for rows that
-  arrive, `RESORT` for rows that move. Pink never overshoots: no
+  arrive, `RESORT` for rows that move. Routine feedback never overshoots: no
   `EASE_OUT_BACK`.
 - Values that glide when they change (thumb positions, heights, fills):
   `motion::follow(key, target, spec)` / `follow_from(key, from, target, spec)`.
-- Loops run on Pink's pulse clock, not `with_animation(..repeat())`: use the
+- Loops run on the shared pulse clock, not `with_animation(..repeat())`: use the
   loaders in `pink::loaders` (`breathing_orb`, `mini_glyph_spinner`,
   `gradient_spinner`, `shimmer_text`, `working_status`…) or
   `motion::pulse_phase` for your own.
@@ -195,9 +195,8 @@ Things every component ran into, with the fix that works:
 ### Icons and images
 
 Pink's interface icons are Solar Icons (Linear, 24 viewBox, 1.5 stroke).
-When Pink has the glyph, copy its SVG from the app's `crates/ui/assets/icons`
-into `assets/icons/<slug>/`; otherwise take it from the same set or draw it in
-that style. Icons use `stroke="currentColor"` / `fill="currentColor"` and
+Reuse the checked-in library glyphs where possible. Add new licensed glyphs
+to `assets/icons/<slug>/` from a consistent icon family. Icons use `stroke="currentColor"` / `fill="currentColor"` and
 render with `svg().path(…).size(..).text_color(..)` (GPUI tints SVGs as a
 mask), at Pink's sizes (`pink::icon_size`). Multi-color art (file-type icons,
 logos) goes through `img("icons/<slug>/logo.svg")`. Credit the source in

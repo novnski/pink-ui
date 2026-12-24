@@ -22,7 +22,7 @@
 //!             .subtitle("Set default behavior for conversations and this device.")
 //!             .card(
 //!                 SettingsCard::new("links", "Links")
-//!                     .row(SettingRow::switch("open-links", "Open web links in PINK", true)),
+//!                     .row(SettingRow::switch("open-links", "Open web links in the app", true)),
 //!             ),
 //!     )
 //!     .on_change(|change, _, _| persist(change))
@@ -2888,9 +2888,9 @@ fn sections() -> Vec<SettingsSection> {
             SettingsCard::new("links", "Links")
                 .description("Where links in a conversation open.")
                 .row(
-                    SettingRow::switch("open-links", "Open web links in PINK", true)
+                    SettingRow::switch("open-links", "Open web links in the app", true)
                         .description(
-                            "Open conversation links in PINK's browser; turn off to use your \
+                            "Open conversation links in the built-in browser; turn off to use your \
                              default browser.",
                         )
                         .default_on(true),
@@ -2898,7 +2898,7 @@ fn sections() -> Vec<SettingsSection> {
         )
         .card(
             SettingsCard::new("running", "Running tasks")
-                .description("What PINK does while an agent is working.")
+                .description("Preferences for running an agent.")
                 .row(
                     SettingRow::switch("automatic-retries", "Automatic retries", true)
                         .description(
@@ -2917,7 +2917,7 @@ fn sections() -> Vec<SettingsSection> {
                         2,
                     )
                     .description(
-                        "When an agent is waiting for your answer, PINK can pick its \
+                        "When an agent is waiting for your answer, the app can pick its \
                          recommended option after this delay. Questions you can answer later \
                          stay open. Approvals and questions without a recommendation always \
                          wait for you.",
@@ -2950,7 +2950,7 @@ fn sections() -> Vec<SettingsSection> {
                 .row(
                     SettingRow::switch("confirm-delete", "Confirm delete", true)
                         .description(
-                            "Ask before permanently deleting a task and its PINK-owned records.",
+                            "Ask before permanently deleting a task and its associated records.",
                         )
                         .default_on(true),
                 ),
@@ -3080,7 +3080,7 @@ fn sections() -> Vec<SettingsSection> {
             .master(false)
             .row(
                 SettingRow::switch("background-only", "Only when in the background", true)
-                    .description("Skip the banner while a PINK window is focused.")
+                    .description("Skip the banner while an app window is focused.")
                     .dependent(),
             ),
     )
@@ -3136,9 +3136,9 @@ fn sections() -> Vec<SettingsSection> {
         );
 
     let updates = SettingsSection::new("updates", "Updates", glyphs::UPDATES)
-        .subtitle("Keep PINK current. Updates download in the background and apply on restart.")
+        .subtitle("Keep the app current. Updates download in the background and apply on restart.")
         .card(
-            SettingsCard::new("version", "PINK 0.42.3")
+            SettingsCard::new("version", "Example App 1.2.0")
                 .description("Released October 21. Checked 12 minutes ago.")
                 .row(SettingRow::badge(
                     "update-status",
@@ -3162,14 +3162,15 @@ fn sections() -> Vec<SettingsSection> {
         general,
         projects,
         SettingsSection::new("providers", "Providers", glyphs::PROVIDERS)
-            .subtitle("Sign in to the agents PINK can run, and choose what each one starts with."),
+            .subtitle("Sign in to the available agents, and choose what each one starts with."),
         SettingsSection::new("extensions", "Extensions", glyphs::EXTENSIONS)
             .subtitle("Packages installed on this device and what they can reach."),
         SettingsSection::new("appearance", "Appearance", glyphs::APPEARANCE)
             .subtitle("Theme, accent and the size of the interface."),
         notifications,
-        SettingsSection::new("shortcuts", "Shortcuts", glyphs::SHORTCUTS)
-            .subtitle("Change the keys for PINK's commands. Click a shortcut to record a new one."),
+        SettingsSection::new("shortcuts", "Shortcuts", glyphs::SHORTCUTS).subtitle(
+            "Change the keys for application commands. Click a shortcut to record a new one.",
+        ),
         files,
         SettingsSection::new("appshots", "Appshots", glyphs::APPSHOTS)
             .subtitle("Capture another app's window and attach it to the composer."),

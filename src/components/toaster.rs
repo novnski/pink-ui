@@ -12,7 +12,7 @@
 //! ```ignore
 //! let toasts = cx.new(|_| Toasts::new());
 //! toasts.update(cx, |q, cx| {
-//!     q.push(Toast::status("PINK task link copied"), cx);
+//!     q.push(Toast::status("Document link copied"), cx);
 //! });
 //! div()
 //!     .relative()
@@ -418,7 +418,7 @@ const ICON_SEND: &str = "icons/toaster/arrow-up.svg";
 const TRANSCRIPT_GUTTER: f32 = layout::COLUMN_GUTTER;
 
 fn copy_link(q: &mut Toasts, cx: &mut Context<Toasts>) {
-    q.push(Toast::status("PINK task link copied"), cx);
+    q.push(Toast::status("Document link copied"), cx);
 }
 
 fn archive_chat(q: &mut Toasts, cx: &mut Context<Toasts>) {

@@ -149,7 +149,7 @@ pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
                         footer()
                             .child(notes().child(note(
                                 &p,
-                                "PINK picks Cache migration in 40s unless you answer",
+                                "The fallback selects Cache migration in 40s unless you answer",
                             )))
                             .child(
                                 pink::button(

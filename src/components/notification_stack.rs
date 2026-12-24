@@ -576,13 +576,13 @@ pub fn demo_notices() -> Vec<Notice> {
         Notice::new(
             "ticket-moved",
             "Ticket moved",
-            "PINK-42 moved to In progress, started a new chat",
+            "TASK-42 moved to In progress",
         )
         .action(NoticeAction::new("Open ticket")),
         Notice::new(
             "draft",
             "Draft not saved",
-            "PINK couldn't write the draft to disk. It stays here until it saves.",
+            "The draft couldn't be written to disk. It stays here until it saves.",
         )
         .tone(NoticeTone::Danger)
         .action(NoticeAction::new("Retry")),

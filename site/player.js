@@ -8,7 +8,7 @@
 //   out: progress {loaded, total}, ready, resize {width, height},
 //        wheel {dx, dy}, error {message}
 
-import init, { start, show, set_theme, set_ui_size, replay } from './pkg/pink_ui_web.js?v=__BUILD__';
+import init, { start, show, set_theme, set_ui_size, set_reduced_motion, replay } from './pkg/pink_ui_web.js?v=__BUILD__';
 
 const params = new URLSearchParams(location.search);
 const embedded = window.parent !== window;
@@ -18,6 +18,10 @@ const state = {
   ui: Number(params.get('ui')) || 16,
 };
 let ready = false;
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+motionPreference.addEventListener('change', (event) => {
+  if (ready) set_reduced_motion(event.matches);
+});
 // The demo's laid-out size, once it reports one (demos that fill the stage
 // don't).
 let size = null;
@@ -116,6 +120,7 @@ try {
       if (state.slug !== initial.slug) show(state.slug);
       if (state.dark !== initial.dark) set_theme(state.dark);
       if (state.ui !== 16) set_ui_size(state.ui);
+      set_reduced_motion(motionPreference.matches);
       window.__pinkuiReady = true;
       tell('ready');
     }, 0);

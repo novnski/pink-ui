@@ -62,7 +62,7 @@ pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
                     row(
                         false,
                         "Restore open chats",
-                        "Reopen the chats that were open when PINK quit",
+                        "Reopen the documents from your last session",
                     )
                     .child(row_controls().child(pink::switch_control(
                         "settings-section-restore",

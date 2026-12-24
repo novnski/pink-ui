@@ -195,6 +195,12 @@ pub fn set_ui_size(size: f32) {
     with_app(|cx| Theme::set_ui_font_size(size, cx));
 }
 
+/// Apply the browser's reduced-motion preference to the native-style controls.
+#[wasm_bindgen]
+pub fn set_reduced_motion(reduced: bool) {
+    with_app(|cx| pink_ui::motion::set_reduced_motion(cx, reduced));
+}
+
 /// Every component's slug, name, category, description and source
 /// file, as JSON.
 #[wasm_bindgen]

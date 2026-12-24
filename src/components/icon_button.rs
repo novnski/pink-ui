@@ -13,7 +13,7 @@ pub use package::*;
 use gpui::{AnyView, App, IntoElement, Window, div, prelude::*, px, svg};
 
 use crate::{
-    pink::{self, Pink},
+    pink::{self, ControlSize, Pink},
     story,
 };
 
@@ -59,38 +59,136 @@ pub fn titlebar_button(
     )
 }
 
+#[derive(Default)]
+struct Demo {
+    page: usize,
+    sidebar: bool,
+}
+
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
-    story::view(cx, |_, cx| {
+    story::view(cx, |window, cx| {
         let t = Pink::get(cx);
-        let scale = pink::ui_scale(cx);
-        div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .gap(px(pink::layout::TITLEBAR_CONTROL_GAP))
-            .child(titlebar_button(
-                "story-sidebar".into(),
-                ICON_SIDEBAR,
-                false,
-                true,
-                scale,
-                &t,
-            ))
-            .child(titlebar_button(
-                "story-back".into(),
-                ICON_BACK,
-                true,
-                true,
-                scale,
-                &t,
-            ))
-            .child(titlebar_button(
-                "story-forward".into(),
-                ICON_FORWARD,
-                false,
-                false,
-                scale,
-                &t,
-            ))
+        let state = window.use_keyed_state("icon-button-demo", cx, |_, _| Demo::default());
+        let (page, sidebar) = {
+            let d = state.read(cx);
+            (d.page, d.sidebar)
+        };
+        let pages = ["Overview", "Activity", "Details"];
+        let panel = state.clone();
+        let back = state.clone();
+        let forward = state.clone();
+        let control = |id, icon, label, enabled| {
+            pink::icon_button_enabled(id, icon, ControlSize::Lg, enabled, &t)
+                .aria_label(label)
+                .tooltip(pink::text_tooltip(label))
+                .tooltip_show_delay(pink::layout::TOOLTIP_DELAY)
+        };
+        pink::section_card(&t)
+            .w_full()
+            .max_w(px(400.0))
+            .child(
+                div()
+                    .p(px(12.0))
+                    .flex()
+                    .items_center()
+                    .gap(px(4.0))
+                    .child(
+                        control("story-sidebar", ICON_SIDEBAR, "Toggle navigation", true).on_click(
+                            move |_, _, cx| {
+                                panel.update(cx, |d, cx| {
+                                    d.sidebar = !d.sidebar;
+                                    cx.notify();
+                                })
+                            },
+                        ),
+                    )
+                    .child(
+                        control("story-back", ICON_BACK, "Previous page", page > 0).when(
+                            page > 0,
+                            |el| {
+                                el.on_click(move |_, _, cx| {
+                                    back.update(cx, |d, cx| {
+                                        d.page = d.page.saturating_sub(1);
+                                        cx.notify();
+                                    })
+                                })
+                            },
+                        ),
+                    )
+                    .child(
+                        control(
+                            "story-forward",
+                            ICON_FORWARD,
+                            "Next page",
+                            page < pages.len() - 1,
+                        )
+                        .when(page < pages.len() - 1, |el| {
+                            el.on_click(move |_, _, cx| {
+                                forward.update(cx, |d, cx| {
+                                    d.page = (d.page + 1).min(2);
+                                    cx.notify();
+                                })
+                            })
+                        }),
+                    )
+                    .child(div().flex_1())
+                    .child(
+                        div()
+                            .text_color(t.readable_muted(0.9))
+                            .text_size(px(12.0))
+                            .child(format!("{} of {}", page + 1, pages.len())),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .border_t_1()
+                    .border_color(t.separator(true))
+                    .when(sidebar, |el| {
+                        el.child(
+                            div()
+                                .w(px(116.0))
+                                .flex_none()
+                                .p(px(12.0))
+                                .border_r_1()
+                                .border_color(t.separator(true))
+                                .flex()
+                                .flex_col()
+                                .gap(px(8.0))
+                                .children(pages.into_iter().enumerate().map(|(i, label)| {
+                                    div()
+                                        .text_size(px(12.0))
+                                        .text_color(if i == page {
+                                            t.text
+                                        } else {
+                                            t.readable_muted(0.9)
+                                        })
+                                        .child(label)
+                                })),
+                        )
+                    })
+                    .child(
+                        div()
+                            .flex_1()
+                            .p(px(20.0))
+                            .h(px(110.0))
+                            .flex()
+                            .flex_col()
+                            .justify_center()
+                            .gap(px(4.0))
+                            .child(
+                                div()
+                                    .text_color(t.text)
+                                    .text_size(px(18.0))
+                                    .child(pages[page]),
+                            )
+                            .child(
+                                div()
+                                    .text_color(t.readable_muted(0.9))
+                                    .text_size(px(12.0))
+                                    .child("Use the arrows to navigate."),
+                            ),
+                    ),
+            )
     })
 }

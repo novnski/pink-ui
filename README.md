@@ -8,7 +8,7 @@
   <a href="https://crates.io/crates/gpui-pre"><img alt="GPUI: gpui-pre 0.3.9" src="https://img.shields.io/badge/GPUI-gpui--pre%200.3.9-7c3aed"></a>
   <img alt="Rust: stable" src="https://img.shields.io/badge/rust-stable-b7410e">
   <br>
-  <a href="#components"><img alt="components: 72" src="https://img.shields.io/badge/components-72-ec4899"></a>
+  <a href="#components"><img alt="components: 115" src="https://img.shields.io/badge/components-115-ec4899"></a>
   <a href="https://gpui.rs"><img alt="platforms: anywhere GPUI runs" src="https://img.shields.io/badge/platforms-anywhere%20GPUI%20runs-0f766e"></a>
   <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-2563eb"></a>
 </p>
@@ -24,6 +24,7 @@ WebAssembly; it is not an HTML imitation.
 [Live library](https://novnski.github.io/pink-ui/) ·
 [Quick start](#using-it-in-an-app) ·
 [Design principles](docs/design-system.md) ·
+[Component review](docs/component-review.md) ·
 [Contributing](CONTRIBUTING.md)
 
 ## Components

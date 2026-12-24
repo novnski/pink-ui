@@ -1368,20 +1368,20 @@ impl RenderOnce for AppearancePicker {
                 pink::card_row(false, &t)
                     .child(pink::row_text(
                         "Appearance",
-                        Some("Follow macOS, or keep PINK light or dark.".into()),
+                        Some("Follow the system, or choose light or dark.".into()),
                         &t,
                     ))
                     .child(pink::row_block().child(parts::option_card_row().children(cards))),
             )
             .child(setting_row(
                 "Light theme",
-                "Used whenever PINK is light.",
+                "Used in light mode.",
                 vec![theme_selector(&frame, false, window)],
                 &t,
             ))
             .child(setting_row(
                 "Dark theme",
-                "Used whenever PINK is dark.",
+                "Used in dark mode.",
                 vec![theme_selector(&frame, true, window)],
                 &t,
             ))

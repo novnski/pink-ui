@@ -122,7 +122,7 @@ pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
                                 )),
                             )
                         } else {
-                            author_name_cell(72.0, 44.0, 1.0, "PINK QA", t.text_muted)
+                            author_name_cell(72.0, 44.0, 1.0, "Quality team", t.text_muted)
                         })
                         .child(date_cell(96.0, 68.0, 1.0, "Oct 20, 2026", t.text_muted))
                         .child(sha_cell(72.0, 58.0, 1.0).child(sha_pill(

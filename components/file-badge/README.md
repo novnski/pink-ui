@@ -1,13 +1,11 @@
 # File badge
 
-`pink-file-badge` is PINK's tool-header file badge as a single-GPUI package
-(UI rethink decision 54): the chip that names the file a tool read or wrote.
-Like the other packages under `components/` it depends on crates.io
-`gpui = "=0.2.2"` in its own workspace. The pink-ui gallery compiles this
-same `src/lib.rs` in place (`src/components/file_badge.rs`; the Tool Call
-Card story's badges draw with it). PINK pins the package and patches `gpui`
-to its vendored runtime, so there is one GPUI type graph and no copied
-source.
+`pink-file-badge` is a host-adapted file label for GPUI interfaces. It
+provides a compact badge for headers and a scaled file link for prose.
+The package depends on crates.io `gpui = "=0.2.2"` in its own workspace.
+The Pink UI gallery compiles the same `src/lib.rs` in place. Applications
+may patch the GPUI dependency to their runtime to keep one type graph;
+no other application repository is required.
 
 ## What it draws
 
@@ -29,9 +27,9 @@ fill blended over its hover fade when it opens the file), the artwork and
 name, the id, hover listener, role and accessible name, tooltip, frosted
 backdrop and the open action.
 
-## How PINK pins and consumes it
+## Use in an application
 
-In `crates/ui/Cargo.toml`, beside the other pink-ui packages:
+In the host's `Cargo.toml`:
 
 ```toml
 pink-file-badge = { git = "https://github.com/novnski/pink-ui", rev = "<merged main commit>", package = "pink-file-badge" }

@@ -98,7 +98,7 @@ pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
                             .child(section::header_title(t.text, "Devices"))
                             .child(section::row_description(
                                 muted,
-                                "Computers paired with this PINK",
+                                "Devices paired with this account",
                             )),
                     ),
                 )

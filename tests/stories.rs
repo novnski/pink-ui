@@ -20,20 +20,29 @@ impl Render for Host {
 fn every_story_renders(cx: &mut TestAppContext) {
     cx.update(pink_ui::init);
     let (host, cx) = cx.add_window_view(|_, _| Host { story: None });
-    for mode in [ThemeMode::Light, ThemeMode::Dark] {
-        cx.update(|_, cx| Theme::set_mode(mode, cx));
-        for entry in COMPONENTS {
-            cx.update(|window, cx| {
-                let story = (entry.story)(window, cx);
-                host.update(cx, |host, cx| {
-                    host.story = Some(story);
-                    cx.notify();
-                });
-            });
-            // Twice: the first frame mounts state, the second renders with it.
-            for _ in 0..2 {
-                cx.update(|window, _| window.refresh());
-                cx.run_until_parked();
+    // All library entries must mount in both themes at every supported
+    // interface size. The reduced-motion pass catches stories that assume
+    // a running animation; this is render stability, not visual or AX certification.
+    for reduced in [false, true] {
+        cx.update(|_, cx| pink_ui::motion::set_reduced_motion(cx, reduced));
+        for mode in [ThemeMode::Light, ThemeMode::Dark] {
+            cx.update(|_, cx| Theme::set_mode(mode, cx));
+            for size in [12., 16., 20.] {
+                cx.update(|_, cx| Theme::set_ui_font_size(size, cx));
+                for entry in COMPONENTS {
+                    cx.update(|window, cx| {
+                        let story = (entry.story)(window, cx);
+                        host.update(cx, |host, cx| {
+                            host.story = Some(story);
+                            cx.notify();
+                        });
+                    });
+                    // Twice: mount state, then render with it.
+                    for _ in 0..2 {
+                        cx.update(|window, _| window.refresh());
+                        cx.run_until_parked();
+                    }
+                }
             }
         }
     }

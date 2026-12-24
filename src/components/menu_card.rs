@@ -13,106 +13,106 @@ mod package {
 }
 pub use package::*;
 
-use gpui::{AnyView, App, Window, div, prelude::*, px};
-
 use crate::{
-    pink::{FillTier, Pink},
+    HoverFill,
+    pink::{self, Pink},
     story,
 };
+use gpui::{AnyView, App, Role, Window, div, prelude::*, px};
 
 pub const NAME: &str = "Menu Card";
-pub const DESCRIPTION: &str = "A floating menu and picker surface with concentric rows, selection, hover, search, groups and keyboard hints.";
+pub const DESCRIPTION: &str =
+    "A floating menu surface with concentric rows, selection, hover and grouped options.";
 
-const ICON_ARROW_UP: &str = "icons/combobox/arrow-up.svg";
-const ICON_ARROW_DOWN: &str = "icons/combobox/arrow-down.svg";
+#[derive(Default)]
+struct Demo {
+    selected: usize,
+    open: bool,
+}
 
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
-    story::view(cx, |_, cx| {
+    story::view(cx, |window, cx| {
         let t = Pink::get(cx);
-        let popup = t.for_popup();
-        let keys = KeyHintStyle {
-            cap: t.fill(FillTier::Quaternary),
-            text: popup.text_muted,
-            divider: t.separator(false),
-            mono: crate::pink::MONO.into(),
+        let state = window.use_keyed_state("menu-card-demo", cx, |_, _| Demo {
+            selected: 0,
+            open: true,
+        });
+        let (selected, open) = {
+            let d = state.read(cx);
+            (d.selected, d.open)
         };
-        let item = |label: &'static str, fill: gpui::Hsla, text: gpui::Hsla| {
-            row(&RowStyle { text, fill }).child(div().flex_1().child(label))
-        };
-        let completion = |label: &'static str, cursor: bool| {
-            let (fill, text) = if cursor {
-                (t.element_active, t.text)
-            } else {
-                (gpui::transparent_black(), t.text.opacity(0.9))
-            };
-            stack_row(&RowStyle { text, fill }).child(div().flex_1().child(label))
-        };
-        let completions = crate::components::overlay_card::stack_popup(
-            card(&CardStyle {
-                border: t.border,
-                background: t.surface_raised,
-                text: t.text,
-                font_family: crate::pink::SANS.into(),
-                shadows: None,
-            })
-            .flex()
-            .flex_col(),
-        )
-        .child(completion("/compact", true))
-        .child(completion("/clear", false))
-        .child(completion("/model", false));
-        let menu = div().w(px(260.0)).child(
-            card(&CardStyle {
-                border: t.border,
-                background: t.surface_raised,
-                text: t.text,
-                font_family: crate::pink::SANS.into(),
-                shadows: None,
-            })
+        let options = [
+            "Recently modified",
+            "Name A to Z",
+            "Name Z to A",
+            "File size",
+        ];
+        let toggle = state.clone();
+        let close = state.clone();
+        let ring = t.focus_ring();
+        let mut menu = pink::popover_card(&t)
+            .w_full()
+            .child(heading(t.readable_muted(0.9), "Sort documents"));
+        for (i, label) in options.into_iter().enumerate() {
+            let d = state.clone();
+            menu = menu.child(
+                pink::menu_row_nav(i == selected, false, &t)
+                    .id(format!("menu-sort-{i}"))
+                    .role(Role::Button)
+                    .aria_label(label)
+                    .aria_selected(i == selected)
+                    .tab_index(0)
+                    .focus_visible(move |style| pink::focus_ring(style, ring))
+                    .hover_wash(format!("menu-sort-{i}"), t.menu_hover_bg())
+                    .on_key_down(pink::swallow_activation_key)
+                    .on_click(move |_, _, cx| {
+                        d.update(cx, |demo, cx| {
+                            demo.selected = i;
+                            demo.open = false;
+                            cx.notify();
+                        })
+                    })
+                    .child(label),
+            );
+        }
+        div()
+            .w_full()
+            .max_w(px(300.0))
             .flex()
             .flex_col()
+            .gap(px(6.0))
+            .id("menu-preview")
+            .on_key_down(move |event, _, cx| {
+                if event.keystroke.key == "escape" {
+                    close.update(cx, |d, cx| {
+                        d.open = false;
+                        cx.notify();
+                    });
+                    cx.stop_propagation();
+                }
+            })
             .child(
-                search_frame(t.fill(FillTier::Quaternary))
-                    .text_color(popup.text_faint)
-                    .child("Search models"),
+                pink::select(
+                    "menu-sort-trigger",
+                    options[selected],
+                    pink::ControlSize::Md,
+                    open,
+                    &t,
+                )
+                .aria_label("Sort documents")
+                .on_click(move |_, _, cx| {
+                    toggle.update(cx, |d, cx| {
+                        d.open = !d.open;
+                        cx.notify();
+                    })
+                }),
             )
-            .child(heading(popup.text_muted, "Anthropic"))
-            .child(item("Sonnet 5.5", t.element_active, t.text).child(kbd_hint(&keys, "⌘1")))
-            .child(item("Opus 5.5", t.element_hover, t.text).child(kbd_hint(&keys, "⌘2")))
-            .child(separator(t.separator(false)))
-            .child(heading(popup.text_muted, "Local"))
-            .child(item(
-                "Haiku 5.5",
-                gpui::transparent_black(),
-                t.text.opacity(0.9),
-            ))
-            .child(section(t.separator(false)).child(item(
-                "Manage models",
-                gpui::transparent_black(),
-                t.text.opacity(0.9),
-            )))
+            .when(open, |el| el.child(menu))
             .child(
                 div()
-                    .pt(px(6.0))
-                    .px(px(4.0))
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap(px(12.0))
-                    .child(key_hint_pair(
-                        &keys,
-                        ICON_ARROW_UP,
-                        ICON_ARROW_DOWN,
-                        "Navigate",
-                    ))
-                    .child(key_hint_text(&keys, "esc", "Close")),
-            ),
-        );
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(16.0))
-            .child(menu)
-            .child(div().w(px(360.0)).child(completions))
+                    .text_size(px(12.0))
+                    .text_color(t.readable_muted(0.9))
+                    .child(format!("Sorted by {}", options[selected])),
+            )
     })
 }
