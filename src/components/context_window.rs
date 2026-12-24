@@ -72,7 +72,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Context Window";
-pub const DESCRIPTION: &str = "A composer's context ring and the share in use, muted, then warning and danger as it fills, with the token count on hover. It opens a Context menu with the usage in words, a map of the window one cell per percent whose breakdown lights its cells and drops files, and Compact and Clear context from the keyboard";
+pub const DESCRIPTION: &str = "A contextual usage breakdown with a ring, token count, category map and explicit management actions.";
 
 /// Pink: icons.rs `COLLAPSE_ARROWS`, `REFRESH`, `CLOSE`, `PAPERCLIP`, `ARROW_UP`.
 const ICON_COMPACT: &str = "icons/context-window/minimize.svg";

@@ -23,7 +23,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Empty State";
-pub const DESCRIPTION: &str = "PINK's empty and error states as a package the app pins: a surface with nothing to show centres a glyph tile, a title, a description and one bordered action that becomes Try again after a failure, an empty list says so in a centred title with the next step under it, a sidebar surface centres its glyph or loader over a title, its error and Retry, and a list that failed to load says why over its Retry";
+pub const DESCRIPTION: &str = "Empty, pending and failed content states with a clear message and relevant next action or retry.";
 
 /// Pink: `icons::GLOBE`, the Browser place's glyph.
 const ICON_GLOBE: &str = "icons/empty-state/globe.svg";

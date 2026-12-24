@@ -15,7 +15,7 @@ use gpui::{AnyView, App, SharedString, Window, div, prelude::*, px};
 use crate::{pink::Pink, story};
 
 pub const NAME: &str = "Context Ring";
-pub const DESCRIPTION: &str = "PINK's composer context-window chip as a package the app pins: a 16 pt ring whose arc fills with the share of the window in use, muted, then warning from 75% and danger from 90%, and the share beside it while the row has room";
+pub const DESCRIPTION: &str = "A compact contextual-usage indicator showing the proportion used, with warning thresholds and a percentage label.";
 
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
     story::view(cx, |_, cx| {

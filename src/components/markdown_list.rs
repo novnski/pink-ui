@@ -28,7 +28,7 @@ const TEXT_SIZE: f32 = 15.;
 const LINE_HEIGHT: f32 = 24.;
 
 pub const NAME: &str = "Markdown List";
-pub const DESCRIPTION: &str = "PINK's Markdown list markers as a package the app pins: accent discs centred on the first line, tinted numbers, and task items drawn as real checkboxes, toggleable in an editable document and at half strength in a read-only reply";
+pub const DESCRIPTION: &str = "Stacked bullets, numbered lists and task checkboxes with first-line alignment and editable/read-only states.";
 
 /// The theme's task colours (PINK `markdown/render.rs` task markers).
 pub fn task_style(t: &Pink) -> TaskStyle {

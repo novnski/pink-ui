@@ -44,7 +44,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Git Actions";
-pub const DESCRIPTION: &str = "The Git card from Pink's changes pane: branch and remote, the one next step it recommends with that button lit, the pull request's state, checks and draft form, file checkpoints, staged files to pick for a commit, and Commit and Push that say when they run, land or fail";
+pub const DESCRIPTION: &str = "A repository-action example featuring branch and remote context, suggested action, commit, pull request and checkpoint states.";
 
 const ICON_PULL_REQUEST: &str = "icons/git-actions/git-pull-request.svg";
 

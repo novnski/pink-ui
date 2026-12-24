@@ -24,7 +24,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Working Trailer";
-pub const DESCRIPTION: &str = "PINK's working line as a package the app pins: the breathing orb on a one-line box, a status verb and its object, the elapsed timer in tabular figures and a quiet Stop that shows under the pointer";
+pub const DESCRIPTION: &str =
+    "A compact activity line with a live indicator, status sentence, elapsed time and stop action.";
 
 /// One still trailer state.
 struct Still {

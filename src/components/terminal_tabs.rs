@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Terminal Tabs";
-pub const DESCRIPTION: &str = "PINK's terminal tab strip as a package the app pins: a 38 pt band of fixed 118 pt session tabs with the terminal glyph, a truncating title and the close control on the selected tab, a dimmed tab for a session that exited, the add button and the collapse chevron pinned right";
+pub const DESCRIPTION: &str = "A terminal session tab strip with selected and exited states, close, new session and collapse controls.";
 
 pub const ICON_TERMINAL: &str = "icons/terminal/terminal.svg";
 pub const ICON_CLOSE: &str = "icons/terminal/close.svg";

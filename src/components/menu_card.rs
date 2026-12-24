@@ -21,7 +21,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Menu Card";
-pub const DESCRIPTION: &str = "PINK's floating card as a package the app pins: the bordered, lifted surface every menu, picker and popover opens on, the one row shape its items share, concentric with the card, washed when selected and a step lighter under the pointer, and the chrome around them: the search field, small tracked headings, edge-to-edge rules, a trailing section, accelerator chips and the key legends in a picker's footer. Below it, the completion popup stacked above the composer, its rows rounded to the popup's larger corner";
+pub const DESCRIPTION: &str = "A floating menu and picker surface with concentric rows, selection, hover, search, groups and keyboard hints.";
 
 const ICON_ARROW_UP: &str = "icons/combobox/arrow-up.svg";
 const ICON_ARROW_DOWN: &str = "icons/combobox/arrow-down.svg";

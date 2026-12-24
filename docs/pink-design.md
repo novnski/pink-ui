@@ -1,17 +1,15 @@
-# Pink design language
+# Current token implementation reference
 
-This guide is for anyone writing a Pink component (`Kind::Pink`), whether a person or an agent.
-Follow it and the component will look like it belongs in the PINK desktop app. The kit in
-`src/pink.rs`, `src/pink/{controls,surfaces,loaders}.rs`, `src/motion.rs` and `src/interaction.rs`
-mirrors Pink's own tokens and ladders (`pink/crates/theme`, `pink/crates/ui/src`) value for value.
-Build from the kit. Don't re-derive colors or sizes. If this guide and Pink's tokens disagree, fix
-the kit and this guide to match Pink. Components go the other way: the packages under
-`components/` are the source of Pink's reusable components, and the app follows them by pinned
-revision (see [CONTRIBUTING.md](../CONTRIBUTING.md#packages-pink-pins)).
+This reference preserves the original kit's measurements and recipes while
+Pink UI transitions into an independent design system. Historical PINK
+application references below describe the provenance of the baseline; they
+are not design or compatibility requirements. The governing guide is
+[Pink UI design system](design-system.md). New components use
+`pink_ui::design`, shared tokens, and purpose-driven component review.
 
 ## 1. The idea
 
-PINK is a calm, dense tool. Surfaces are neutral and close in tone: near-black panels in dark mode,
+The original baseline was designed for a calm, dense tool. Surfaces are neutral and close in tone: near-black panels in dark mode,
 cool off-whites in light mode. They are separated by hairlines and faint, text-tinted washes, not
 by color or depth. Content sits flat in the flow and is never shadowed. Only floating things
 (menus, tooltips, dialogs, the palette) get a hairline and elevation. The accent (Violet) is

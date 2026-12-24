@@ -18,7 +18,7 @@ use gpui::{AnyView, App, Window, div, prelude::*, px};
 use crate::{pink, pink::Pink, story};
 
 pub const NAME: &str = "Settings Section";
-pub const DESCRIPTION: &str = "PINK's settings section as a package the app pins: one rounded card per section with its title inside, rows divided by hairlines, each a wrapping title and description beside a trailing control group that drops under the text when it no longer fits";
+pub const DESCRIPTION: &str = "A grouped settings surface with titled sections, row separators and controls that wrap under long descriptions.";
 
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
     story::view(cx, |_, cx| {

@@ -15,7 +15,8 @@ use gpui::{AnyView, App, IntoElement, SharedString, Window, div, prelude::*, px,
 use crate::{pink::Pink, story};
 
 pub const NAME: &str = "Trigger Chip";
-pub const DESCRIPTION: &str = "PINK's composer controls-row chip as a package the app pins: a quiet pill with an icon, the label, a badge and a muted suffix, a corner dot for a change still to apply, and a square icon-only form for a short row";
+pub const DESCRIPTION: &str =
+    "A quiet trigger with icon, label, optional badge and suffix, plus a compact icon-only form.";
 
 const ICON_DEEP: &str = "icons/chat-composer/brain.svg";
 const ICON_BOLT: &str = "icons/chat-composer/bolt-fast.svg";

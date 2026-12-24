@@ -29,7 +29,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Commit Row";
-pub const DESCRIPTION: &str = "PINK's commit history rows as a package the app pins: the column header, each row's graph node, HEAD ring and fold control, the subject with branch, remote and tag badges and an overflow count, the author as an avatar or a name, the date, the short sha on a pill that copies it, and Load more";
+pub const DESCRIPTION: &str = "Commit history column headings and rows with graph nodes, subject, refs, author, date and copyable SHA.";
 
 const BRANCH: &str = "icons/commit-history/git-branch.svg";
 const TAG: &str = "icons/commit-history/tag.svg";

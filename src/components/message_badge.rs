@@ -19,7 +19,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Message Badge";
-pub const DESCRIPTION: &str = "PINK's message badge as a package the app pins: the quiet pill a sent message draws in place of the context it carries, a glyph and a medium label, and the hover card's rows, each a tinted bar beside a mono location, its tag and the cited body";
+pub const DESCRIPTION: &str = "A compact context badge with a label and a contextual hover card showing source locations and excerpts.";
 
 const ICON_COMMENTS: &str = "icons/toaster/chat-round-line.svg";
 

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>pink-ui: animated components for GPUI</title>
-  <meta name="description" content="72 animated Rust components for GPUI, Zed's GPU-accelerated UI framework, in the Pink app's design language. Every preview is the real Rust code, compiled to WebAssembly and drawn by GPUI in your browser.">
+  <title>Pink UI — A design system for GPUI</title>
+  <meta name="description" content="Composable Rust components, interaction patterns and shared design foundations for GPUI. Real Rust previews run in your browser.">
   <meta name="theme-color" content="#db2777">
-  <meta property="og:title" content="pink-ui: animated components for GPUI">
-  <meta property="og:description" content="72 animated Rust components for GPUI in the Pink app's design language, running live in your browser.">
+  <meta property="og:title" content="Pink UI — A design system for GPUI">
+  <meta property="og:description" content="An independent GPUI component library, with real Rust previews and a shared design foundation.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/Geist.ttf" as="font" type="font/ttf" crossorigin>
@@ -34,7 +34,7 @@
       </a>
       <nav class="nav" aria-label="Main">
         <a href="#components">Components</a>
-        <a href="__REPO__#using-it-in-an-app" data-nav="docs">Docs</a>
+        <a href="#principles" data-nav="docs">Design principles</a>
         <a href="__REPO__/blob/main/CONTRIBUTING.md">Contributing</a>
       </nav>
       <div class="top-actions">
@@ -53,16 +53,14 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-art" aria-hidden="true">
-          <img data-thumb="kpi-chart" alt="">
-          <img data-thumb="approval-card" alt="">
-          <img data-thumb="otp-input" alt="">
+          <img data-thumb="segmented-control" alt="">
+          <img data-thumb="combobox" alt="">
         </div>
-        <span class="eyebrow"><b>Live</b> Rust → WebAssembly → GPUI, in your browser</span>
-        <h1>Animated components <em>for GPUI</em></h1>
+        <span class="eyebrow"><b>01</b> Independent GPUI design system</span>
+        <h1>Build interfaces.<br><em>Make them coherent.</em></h1>
         <p class="lead">
-          <span data-count>72</span> components written in Rust for Zed's GPU-accelerated UI framework, one file
-          each, in the Pink app's design language. Every preview on this site is the real Rust code, compiled to WebAssembly and drawn by GPUI on
-          WebGPU or WebGL2.
+          A Rust component library for native applications. Thoughtful defaults, shared
+          design tokens, and real interactive examples. Every preview is rendered by GPUI itself.
         </p>
         <div class="cta">
           <a class="btn primary" href="#components">
@@ -82,15 +80,18 @@
           </button>
         </div>
         <div class="stats">
-          <div><b data-count>72</b>components</div>
-          <div><b>1</b>design language, Pink's own</div>
-          <div><b>2</b>themes, light and dark</div>
+          <div><b data-count></b>components and examples</div>
+          <div><b>3</b>collections</div>
+          <div><b>2</b>appearance modes</div>
         </div>
       </div>
     </section>
 
     <div class="filters" id="components">
       <div class="wrap">
+        <div class="catalog-intro"><h2>Library</h2><p>Start with a building block, then explore complete patterns or experimental recipes.</p></div>
+        <div class="collection-tabs" id="collections" role="group" aria-label="Filter by collection"></div>
+        <p id="collection-note" class="collection-note"></p>
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="search" type="search" placeholder="Search components" autocomplete="off" aria-label="Search components">
@@ -100,8 +101,22 @@
       </div>
     </div>
     <div class="wrap">
+      <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
       <div id="catalog"></div>
     </div>
+    <section id="principles" class="principles wrap" aria-labelledby="principles-heading">
+      <div class="principles-heading">
+        <span class="eyebrow">02 &nbsp; Foundation</span>
+        <h2 id="principles-heading">One system, not one app.</h2>
+        <p>Shared roles give components a common language while hosts retain the freedom to build different interfaces.</p>
+      </div>
+      <dl>
+        <div><dt>Hierarchy first</dt><dd>Neutral surfaces support a single clear action. Color communicates state, not decoration.</dd></div>
+        <div><dt>Geometry and typography</dt><dd>Type, space, radius and hit areas follow shared semantic ladders. Long content remains readable.</dd></div>
+        <div><dt>Motion with purpose</dt><dd>Short, reversible feedback describes a change. Reduced motion is a first-class state.</dd></div>
+        <div><dt>Real interactions</dt><dd>Keyboard focus, labels, responsive layouts, and empty and error states belong to the component contract.</dd></div>
+      </dl>
+    </section>
   </main>
 
   <main id="page" hidden>
@@ -113,6 +128,7 @@
           <h1 id="name"></h1>
           <div class="badges" id="badges"></div>
           <p id="description"></p>
+          <p id="collection-context" class="collection-context"></p>
         </header>
 
         <section class="preview" aria-label="Live preview">
@@ -162,7 +178,7 @@
   <footer class="foot">
     <div class="wrap">
       <span>pink-ui is MIT licensed and built with <a href="https://gpui.rs">GPUI</a></span>
-      <span class="links"><a href="__REPO__">GitHub</a> <a href="__REPO__/blob/main/THIRD_PARTY_NOTICES.md">Notices</a></span>
+      <span class="links"><a href="#principles">Design principles</a> <a href="__REPO__">GitHub</a> <a href="__REPO__/blob/main/THIRD_PARTY_NOTICES.md">Notices</a></span>
     </div>
   </footer>
 

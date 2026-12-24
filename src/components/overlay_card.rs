@@ -22,7 +22,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Overlay Card";
-pub const DESCRIPTION: &str = "PINK's overlay cards as a package the app pins: the opaque card every tooltip and hover card draws on, one line for a short label and wrapped for a long one, the dialog card a modal lays on its scrim with its faint amber warning, and the full-width popup that opens above the composer on the next step of its radius ladder";
+pub const DESCRIPTION: &str = "Reusable tooltip, hover card and dialog surfaces, with appropriate elevation and compact or wrapping content.";
 
 /// A tooltip card's colours on Pink's theme (PINK popover.rs
 /// `tooltip_card`): `border_strong`, the opaque `tooltip_surface()`,

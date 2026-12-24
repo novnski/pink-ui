@@ -39,7 +39,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Appearance Picker";
-pub const DESCRIPTION: &str = "Pink's Appearance settings: System, Light and Dark as miniature windows of the themes you pick, a menu each for the light and dark theme, accent swatches that re-tint the page, frosted or opaque glass, the interface font and size, and a conversation width slider";
+pub const DESCRIPTION: &str = "A theme and appearance settings pattern with system, light and dark choices, accents, material and interface-size controls.";
 
 const ICON_SYSTEM: &str = "icons/appearance-picker/monitor.svg";
 const ICON_LIGHT: &str = "icons/appearance-picker/sun.svg";

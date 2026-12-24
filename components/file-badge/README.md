@@ -16,7 +16,7 @@ source.
   with its header.
 - `well(background, artwork)`: the `WELL` counter-shaded seat, `WELL_RADIUS`
   corners, centring the host's file-type artwork (sized `GLYPH`).
-- `name(text)`: the file's name on one line, truncating.
+- `name(text)`: the file's name on one line; the stem truncates before a recognizable extension. Hosts expose the full filename via tooltip and accessible name.
 - `scaled_well(background, artwork)` and `file_link(well, text)`: the same
   well in Interface-scaled units (`ui_rems(WELL)`, artwork
   `ui_rems(GLYPH)`, fixed `WELL_RADIUS` corners) beside a Markdown

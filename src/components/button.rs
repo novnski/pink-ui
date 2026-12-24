@@ -1,21 +1,7 @@
-//! Button – Pink's push buttons: Primary, Secondary, Ghost and Danger in three
-//! sizes, with glyphs, icon-only squares and a busy spinner.
-//!
-//! A Pink component, built on the kit's control frame (Pink: `button.rs`
-//! `button` / `icon_button` / `glyph`). Sizes follow Pink's control ladder:
-//! Sm is 24 high with 11/14 type, radius 6 and 12 px glyphs, for toolbars and
-//! inline row actions; Md is 28 high (12/16, radius 8, 14 px glyphs), for the
-//! settings control column and panel headers; Lg is 32 high (13/18, radius 8,
-//! 16 px glyphs), for dialogs.
-//!
-//! Primary is the one solid, `text`-colored plate in a group. Secondary is a
-//! faint plate with an edge, Ghost a faint plate whose muted label brightens on
-//! hover, and Danger the solid red plate. Hovers ease over 150 ms, keyboard
-//! focus draws the 2 px inset ring, and a disabled button rests at 45%. An
-//! icon-only Ghost button is Pink's square icon button: transparent until
-//! hovered, with the glyph brightening alongside the wash. While `loading`,
-//! Pink's gradient spinner takes the leading glyph's place. The button then
-//! stops taking clicks but keeps full strength (Pink `goal_control`).
+//! Button: one shared action control in three sizes and four semantic variants.
+//! Primary is the main action in a group; secondary and ghost actions support
+//! it; destructive actions use the danger role. Loading blocks repeated
+//! activation, and keyboard focus is always visible.
 //!
 //! ```ignore
 //! Button::new("save").label("Save changes").on_click(|_, _, _| {});
@@ -316,123 +302,55 @@ impl RenderOnce for Button {
 }
 
 // ---------------------------------------------------------------------------
-// Story: a settings page and a confirmation dialog
+// Story: focused control variants and a simulated action workflow.
 // ---------------------------------------------------------------------------
 
-/// A release check against GitHub.
-const CHECK_MS: u64 = 1800;
-const DOWNLOAD_MS: u64 = 2600;
-/// Pink holds a "Copied" confirmation for 1.5 s (`settings/devices.rs`).
-const COPIED_MS: u64 = 1500;
-const DELETE_MS: u64 = 1600;
-/// The settings column holding the two cards.
-const PAGE_W: f32 = 500.;
-
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
-enum Check {
+enum Save {
     #[default]
     Idle,
-    Running,
-    Done,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Default)]
-enum Update {
-    #[default]
-    Ready,
-    Downloading,
-    Downloaded,
+    Saving,
+    Saved,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 enum Removal {
     #[default]
+    Idle,
     Confirm,
-    Deleting,
-    Deleted,
+    Removed,
 }
 
 #[derive(Default)]
 struct Demo {
-    check: Check,
-    update: Update,
-    copied: bool,
+    save: Save,
     removal: Removal,
+    details: bool,
+    last: Option<&'static str>,
     tasks: HashMap<&'static str, Task<()>>,
 }
 
 impl Demo {
-    /// Runs `done` after `ms`, replacing any timer pending under `key`.
-    fn after(
-        &mut self,
-        key: &'static str,
-        ms: u64,
-        cx: &mut Context<Self>,
-        done: impl FnOnce(&mut Self) + 'static,
-    ) {
+    fn start_save(&mut self, cx: &mut Context<Self>) {
+        if self.save == Save::Saving {
+            return;
+        }
+        self.save = Save::Saving;
         let task = cx.spawn(async move |this, cx| {
             cx.background_executor()
-                .timer(Duration::from_millis(ms))
+                .timer(Duration::from_millis(1200))
                 .await;
             this.update(cx, |demo, cx| {
-                done(demo);
+                demo.save = Save::Saved;
                 cx.notify();
             })
             .ok();
         });
-        self.tasks.insert(key, task);
-        cx.notify();
-    }
-
-    fn check(&mut self, cx: &mut Context<Self>) {
-        if self.check == Check::Running {
-            return;
-        }
-        self.check = Check::Running;
-        self.after("check", CHECK_MS, cx, |demo| demo.check = Check::Done);
-    }
-
-    fn apply(&mut self, cx: &mut Context<Self>) {
-        match self.update {
-            Update::Ready => {
-                self.update = Update::Downloading;
-                self.after("update", DOWNLOAD_MS, cx, |demo| {
-                    demo.update = Update::Downloaded
-                });
-            }
-            Update::Downloading => {}
-            // "Restarting" brings the demo back to the start.
-            Update::Downloaded => {
-                self.update = Update::Ready;
-                self.check = Check::Idle;
-                cx.notify();
-            }
-        }
-    }
-
-    fn copy(&mut self, cx: &mut Context<Self>) {
-        self.copied = true;
-        self.after("copy", COPIED_MS, cx, |demo| demo.copied = false);
-    }
-
-    fn delete(&mut self, cx: &mut Context<Self>) {
-        if self.removal != Removal::Confirm {
-            return;
-        }
-        self.removal = Removal::Deleting;
-        self.after("delete", DELETE_MS, cx, |demo| {
-            demo.removal = Removal::Deleted
-        });
-    }
-
-    fn reset_removal(&mut self, cx: &mut Context<Self>) {
-        self.removal = Removal::Confirm;
+        self.tasks.insert("save", task);
         cx.notify();
     }
 }
 
-/// A settings row: the title and description on the left, the buttons in
-/// Pink's control column on the right.
 fn row(title: &'static str, description: &'static str, buttons: Vec<Button>, t: &Pink) -> Div {
     pink::card_row(false, t)
         .child(pink::row_text(title, Some(description.into()), t))
@@ -442,194 +360,187 @@ fn row(title: &'static str, description: &'static str, buttons: Vec<Button>, t: 
 fn showcase(window: &mut Window, cx: &mut App) -> Div {
     let t = Pink::get(cx);
     let demo = window.use_keyed_state("button-demo", cx, |_, _| Demo::default());
-    let (check, update, copied, removal) = {
+    let (save, removal, details, last) = {
         let d = demo.read(cx);
-        (d.check, d.update, d.copied, d.removal)
+        (d.save, d.removal, d.details, d.last)
     };
     let act = |action: fn(&mut Demo, &mut Context<Demo>)| {
         let demo = demo.clone();
         move |_: &ClickEvent, _: &mut Window, cx: &mut App| demo.update(cx, action)
     };
-    let checking = check == Check::Running;
-
-    // Md: the settings control column (Pink's Updates page).
-    let updates = pink::section_card(&t)
+    let record = |label: &'static str| {
+        let demo = demo.clone();
+        move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+            demo.update(cx, |d, cx| {
+                d.last = Some(label);
+                cx.notify();
+            })
+        }
+    };
+    let variants = pink::section_card(&t)
         .child(pink::section_header(
-            "Updates",
-            Some("PINK looks for new releases on GitHub.".into()),
+            "Button variants",
+            Some("Choose the role of the action, not a different color for every button.".into()),
             &t,
         ))
         .child(row(
-            "PINK 0.42.1",
-            match check {
-                Check::Idle => "Last checked 2 hours ago",
-                Check::Running => "Checking GitHub Releases…",
-                Check::Done => "Last checked just now",
-            },
+            "Primary",
+            "The one main action.",
             vec![
-                Button::new("updates-check")
-                    .secondary()
-                    .icon(icon("refresh"))
-                    .label(if checking {
-                        "Checking…"
-                    } else {
-                        "Check for updates"
-                    })
-                    .loading(checking)
-                    .on_click(act(Demo::check)),
+                Button::new("variant-primary")
+                    .label("Continue")
+                    .on_click(record("Continue")),
             ],
             &t,
         ))
         .child(row(
-            "PINK 0.43.0",
-            match update {
-                Update::Ready => "Faster board loading and quieter notifications.",
-                Update::Downloading => "Downloading 38 MB…",
-                Update::Downloaded => "Restart PINK to finish updating.",
-            },
+            "Secondary and ghost",
+            "Supporting actions.",
             vec![
-                // Stays in place, disabled, while a check runs.
-                Button::new("updates-apply")
-                    .label(match update {
-                        Update::Ready => "Update and restart",
-                        Update::Downloading => "Downloading…",
-                        Update::Downloaded => "Restart to update",
-                    })
-                    .loading(update == Update::Downloading)
-                    .disabled(checking)
-                    .on_click(act(Demo::apply)),
-            ],
-            &t,
-        ));
-
-    // Sm: inline row actions.
-    let sm = ButtonSize::Sm;
-    let session = pink::section_card(&t)
-        .child(pink::section_header(
-            "Session",
-            Some("Fix flaky login test, 14 turns".into()),
-            &t,
-        ))
-        .child(row(
-            "Share link",
-            "Anyone with the link can read the transcript.",
-            vec![
-                Button::new("session-copy-link")
+                Button::new("variant-secondary")
                     .secondary()
-                    .size(sm)
-                    .icon(icon(if copied { "copy-check" } else { "copy" }))
-                    .label(if copied { "Copied" } else { "Copy link" })
-                    .on_click(act(Demo::copy)),
-                Button::new("session-share-more")
+                    .label("Preview")
+                    .on_click(record("Preview")),
+                Button::new("variant-ghost")
                     .ghost()
-                    .size(sm)
+                    .label("Back")
+                    .on_click(record("Back")),
+            ],
+            &t,
+        ))
+        .child(row(
+            "Sizes",
+            "Compact, default and larger hit areas.",
+            vec![
+                Button::new("size-sm")
+                    .secondary()
+                    .size(ButtonSize::Sm)
+                    .label("Small")
+                    .on_click(record("Small")),
+                Button::new("size-md")
+                    .secondary()
+                    .size(ButtonSize::Md)
+                    .label("Medium")
+                    .on_click(record("Medium")),
+                Button::new("size-lg")
+                    .secondary()
+                    .size(ButtonSize::Lg)
+                    .label("Large")
+                    .on_click(record("Large")),
+            ],
+            &t,
+        ))
+        .child(row(
+            "Icon and disabled",
+            "The icon has a label; the unavailable control stays disabled.",
+            vec![
+                Button::new("details")
+                    .ghost()
                     .icon(icon("more-horizontal"))
-                    .tooltip("More sharing options"),
-            ],
-            &t,
-        ))
-        .child(row(
-            "Linked issue",
-            "#214: Login test times out on CI",
-            vec![
-                Button::new("session-open-issue")
-                    .ghost()
-                    .size(sm)
-                    .icon(icon("arrow-right-up"))
-                    .label("Open on GitHub"),
-            ],
-            &t,
-        ))
-        .child(row(
-            "Parent chat",
-            "Split from “Stabilize the CI pipeline”.",
-            vec![
-                Button::new("session-go-to-chat")
+                    .tooltip("Toggle details")
+                    .on_click(act(|d, cx| {
+                        d.details = !d.details;
+                        cx.notify();
+                    })),
+                Button::new("unavailable")
                     .secondary()
-                    .size(sm)
-                    .label("Go to chat")
-                    .icon_right(icon("arrow-right-up")),
-            ],
-            &t,
-        ))
-        .child(row(
-            "Export transcript",
-            "Available once the session finishes.",
-            vec![
-                Button::new("session-export")
-                    .secondary()
-                    .size(sm)
-                    .label("Export")
+                    .label("Unavailable")
                     .disabled(true),
             ],
             &t,
+        ))
+        .when(details || last.is_some(), |card| {
+            card.child(
+                div()
+                    .px(px(pink::space::MD))
+                    .py(px(pink::space::SM))
+                    .text_size(px(pink::text::FOOTNOTE))
+                    .text_color(t.readable_muted(0.85))
+                    .child(if details {
+                        "Icon action: details are open.".to_owned()
+                    } else {
+                        format!("Last action: {}", last.unwrap_or("None"))
+                    }),
+            )
+        });
+
+    let workflow = pink::section_card(&t)
+        .child(pink::section_header(
+            "Action states",
+            Some("A local demonstration; no external data is changed.".into()),
+            &t,
+        ))
+        .child(row(
+            "Save preferences",
+            match save {
+                Save::Idle => "Ready to save.",
+                Save::Saving => "Saving the example preferences.",
+                Save::Saved => "Example preferences saved.",
+            },
+            vec![
+                Button::new("save")
+                    .label("Save changes")
+                    .loading(save == Save::Saving)
+                    .on_click(act(Demo::start_save)),
+            ],
+            &t,
+        ))
+        .child(row(
+            "Remove a sample item",
+            match removal {
+                Removal::Idle => "Ask before removing.",
+                Removal::Confirm => "Confirm removal of the sample item?",
+                Removal::Removed => "Sample removed; you can undo.",
+            },
+            match removal {
+                Removal::Idle => vec![
+                    Button::new("remove-request")
+                        .destructive()
+                        .label("Remove")
+                        .on_click(act(|d, cx| {
+                            d.removal = Removal::Confirm;
+                            cx.notify();
+                        })),
+                ],
+                Removal::Confirm => vec![
+                    Button::new("remove-cancel")
+                        .secondary()
+                        .label("Cancel")
+                        .on_click(act(|d, cx| {
+                            d.removal = Removal::Idle;
+                            cx.notify();
+                        })),
+                    Button::new("remove-confirm")
+                        .destructive()
+                        .label("Confirm removal")
+                        .on_click(act(|d, cx| {
+                            d.removal = Removal::Removed;
+                            cx.notify();
+                        })),
+                ],
+                Removal::Removed => vec![
+                    Button::new("remove-undo")
+                        .secondary()
+                        .label("Undo")
+                        .on_click(act(|d, cx| {
+                            d.removal = Removal::Idle;
+                            cx.notify();
+                        })),
+                ],
+            },
+            &t,
         ));
 
-    // Lg: a dialog's button row (Pink `popover::btn_ghost` / `btn_danger`).
-    let lg = ButtonSize::Lg;
-    let (title, body, buttons) = match removal {
-        Removal::Confirm | Removal::Deleting => (
-            "Delete session?",
-            "“Fix flaky login test” and its PINK-owned local records will be permanently deleted. This can’t be undone.",
-            vec![
-                Button::new("dialog-cancel")
-                    .ghost()
-                    .size(lg)
-                    .label("Cancel")
-                    .disabled(removal == Removal::Deleting)
-                    .on_click(act(Demo::reset_removal)),
-                Button::new("dialog-delete")
-                    .destructive()
-                    .size(lg)
-                    .label(if removal == Removal::Deleting {
-                        "Deleting…"
-                    } else {
-                        "Delete"
-                    })
-                    .loading(removal == Removal::Deleting)
-                    .on_click(act(Demo::delete)),
-            ],
-        ),
-        Removal::Deleted => (
-            "Session deleted",
-            "“Fix flaky login test” was removed from this Mac.",
-            vec![
-                Button::new("dialog-done")
-                    .size(lg)
-                    .label("Done")
-                    .on_click(act(Demo::reset_removal)),
-            ],
-        ),
-    };
-    let dialog = pink::dialog_card(&t)
-        .child(pink::dialog_title(title, &t))
-        .child(div().mt(px(6.)).child(pink::dialog_body(body, &t)))
-        .child(
-            div()
-                .mt(px(16.))
-                .flex()
-                .flex_row()
-                .justify_end()
-                .gap(px(8.))
-                .children(buttons),
-        );
-
     div()
+        .w(px(560.))
+        .max_w_full()
         .font_family(pink::SANS)
         .text_color(t.text)
         .flex()
-        .flex_row()
-        .items_start()
+        .flex_col()
         .gap(px(layout::SECTION_GAP))
-        .child(
-            div()
-                .w(px(PAGE_W))
-                .flex()
-                .flex_col()
-                .child(updates)
-                .child(session),
-        )
-        .child(div().mt(px(layout::SECTION_GAP)).child(dialog))
+        .child(variants)
+        .child(workflow)
 }
 
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {

@@ -16,7 +16,8 @@ use gpui::{AnyView, App, BoxShadow, Div, Window, div, point, prelude::*, px};
 use crate::{pink::Pink, story};
 
 pub const NAME: &str = "User Bubble";
-pub const DESCRIPTION: &str = "PINK's sent-prompt plate as a package the app pins: the rounded, padded bubble a user message sits on, right-aligned and capped at 80% of the transcript column, with a hairline edge in light mode";
+pub const DESCRIPTION: &str =
+    "A right-aligned message surface with wrapping content, padding and a maximum readable width.";
 
 /// The theme's plate for a prompt in a `column`-wide transcript: Pink's
 /// `user_bubble_bg` with light mode's 1 px inset edge.

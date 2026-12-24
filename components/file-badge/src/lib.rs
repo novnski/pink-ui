@@ -77,9 +77,44 @@ pub fn well(background: Hsla, artwork: impl IntoElement) -> Div {
         .child(artwork)
 }
 
-/// The file's name, on one line.
+/// Split a display filename into its stem and recognizable extension.
+/// Dotfiles, extensionless names and unusually long suffixes stay intact.
+fn filename_parts(text: &str) -> (&str, &str) {
+    for suffix in [".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst"] {
+        if let Some(stem) = text.strip_suffix(suffix)
+            && !stem.is_empty()
+        {
+            return (stem, &text[stem.len()..]);
+        }
+    }
+    match text.rsplit_once('.') {
+        Some((stem, ext)) if !stem.is_empty() && !ext.is_empty() && ext.chars().count() <= 12 => {
+            (stem, &text[stem.len()..])
+        }
+        _ => (text, ""),
+    }
+}
+
+/// One-line filename. The flexible stem truncates before the extension.
+/// The host keeps the full filename in its accessible name and tooltip.
 pub fn name(text: impl Into<SharedString>) -> Div {
-    div().min_w_0().truncate().child(text.into())
+    let text = text.into();
+    let (stem, suffix) = filename_parts(text.as_ref());
+    if suffix.is_empty() {
+        return div().min_w_0().truncate().child(text);
+    }
+    div()
+        .min_w_0()
+        .flex()
+        .items_center()
+        .overflow_hidden()
+        .child(div().min_w_0().truncate().child(stem.to_owned()))
+        .child(
+            div()
+                .flex_none()
+                .whitespace_nowrap()
+                .child(suffix.to_owned()),
+        )
 }
 
 /// The well in Interface-scaled units, for a Markdown file link: `WELL`
@@ -108,4 +143,28 @@ pub fn file_link(well: impl IntoElement, text: impl IntoElement) -> Div {
         .gap(ui_rems(LINK_GAP))
         .child(well)
         .child(div().min_w_0().flex_1().child(text))
+}
+
+#[cfg(test)]
+mod filename_tests {
+    use super::filename_parts;
+
+    #[test]
+    fn retains_meaningful_suffixes_without_splitting_dotfiles() {
+        for (filename, expected) in [
+            (
+                "an-unusually-long-file-name.rs",
+                ("an-unusually-long-file-name", ".rs"),
+            ),
+            ("résumé_final.pdf", ("résumé_final", ".pdf")),
+            ("snapshot.tar.gz", ("snapshot", ".tar.gz")),
+            (".gitignore", (".gitignore", "")),
+            (".env.local", (".env", ".local")),
+            ("README", ("README", "")),
+            ("trailing.", ("trailing.", "")),
+            ("", ("", "")),
+        ] {
+            assert_eq!(filename_parts(filename), expected);
+        }
+    }
 }

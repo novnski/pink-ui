@@ -1,39 +1,30 @@
 # Building components
 
-pink-ui is the source of PINK's reusable components. A component the app uses
-lives here as a package; PINK pins a merged commit of it and picks up a change
-by moving that pin. Changes land here first and are never copied back into
-the app. PINK's side of the workflow (pinning, local overrides, verification
-and rollback) is in its
-[pink-ui guide](https://github.com/novnski/pink/blob/main/docs/reference/pink-ui.md).
+Pink UI is an independent GPUI component library. Its own
+[design principles](docs/design-system.md) are the source of truth.
+Historical app implementations may provide useful examples but must not
+dictate new components.
 
-There are two kinds of component:
+- **Packages** under `components/<name>/` are host-adapted drawing
+  primitives for consumers that already own a GPUI runtime.
+- **Gallery components** under `src/components/<slug>.rs` are reusable
+  builders and running examples. They export `NAME`, `DESCRIPTION` and
+  `story`; icons live under `assets/icons/<slug>/`.
+- Classify each component as Core, Patterns or Labs in
+  `ComponentEntry::collection`. Review whether it should exist before
+  copying another component.
 
-- **Packages** under `components/<name>/` are what PINK consumes. See
-  [Packages PINK pins](#packages-pink-pins).
-- **Gallery components** are **one Rust file** each,
-  `src/components/<slug>.rs`, drawn in the Pink app's design language. A file
-  depends only on GPUI and the shared modules in this crate (`pink`, `motion`,
-  `interaction`, `primitives`, `theme`, `story`), and exports `NAME`,
-  `DESCRIPTION` and `story`. Icons live in `assets/icons/<slug>/`.
+The [current token reference](docs/pink-design.md) describes the baseline kit.
+Use the library's own shared foundations. Changes to API and design should
+be driven by real use cases, not a former application.
 
-Read [`docs/pink-design.md`](docs/pink-design.md) first: it is the design
-language (tokens, ladders, recipes, motion, what Pink avoids) with the kit call
-for each piece. When the app still draws the thing you are building itself,
-read its render code in the [Pink app](https://github.com/novnski/pink)
-(`crates/ui/src`) for its states, sizes and interactions, and name that source
-in the comments. Once PINK pins your package, the package is the source and
-the app's local copy is deleted. `src/components/thinking_loader.rs` (Pink's
-working line) and `src/components/tool_call_card.rs` (its tool group) are good
-references.
-
-## Packages PINK pins
+## Host-adapted packages
 
 Start a package by copying `components/menu-card/`.
 
 - **Its own workspace.** `Cargo.toml` has an empty `[workspace]` table and one
-  dependency, crates.io `gpui = "=0.2.2"`. PINK patches that `gpui` to its
-  vendored runtime, so no second GPUI enters the app. The package must compile
+  dependency, crates.io `gpui = "=0.2.2"`. A host can patch that `gpui` to its
+  own runtime, so no second GPUI enters the app. The package must compile
   on 0.2.2, which has no `font_features`, no `aria` and no `flex_shrink(f32)`.
 - **Draw only.** The host passes resolved colours (already blended over its
   hover fade), fonts, text and shadows in style structs. The package returns
@@ -45,20 +36,17 @@ Start a package by copying `components/menu-card/`.
   gallery compiles it in place: `src/components/<slug>.rs` wraps
   `include!("../../components/<name>/src/lib.rs")` in a private module,
   re-exports it and adds the story. Register it in `src/components/mod.rs`.
-- **A README** saying what the package draws, what the host adds and how PINK
-  pins it.
+- **A README** saying what the package draws, what the host adds and how to consume it.
 - **A geometry test**, `tests/<slug>.rs`, laying it out at Interface sizes 12,
   16 and 20 with `window.set_rem_size`.
 
-PINK pins a merge commit on `main`, never a branch commit, one line per
-package in its `crates/ui/Cargo.toml`:
+Consumers can pin a merged release revision, one line per package:
 
 ```toml
 pink-menu-card = { git = "https://github.com/novnski/pink-ui", rev = "<merge commit on main>", package = "pink-menu-card" }
 ```
 
-A change to a package's API needs a matching change to PINK's adapter, made in
-the PINK pull request that moves the pin.
+Document breaking API changes and the host adapter migration in the release notes.
 
 ## API shape
 
@@ -263,10 +251,8 @@ with `node scripts/site/thumbnails.mjs site/dist` and commit `site/thumbs/`.
 
 ## Before you open a pull request
 
-- The library is the source. Once PINK pins a package, change the package
-  here, never a copy in the app; PINK then moves its pin, with before and after
-  captures of its own. A package the app does not pin yet may start from the
-  app's render code, named in its comments.
+- The library is the source. Share reusable primitives and keep host-specific
+  state in adapters. Document breaking changes and render before/after evidence.
 - Labels never join facts with `·`, ` -- `, an em or en dash, ` | `, ` / ` or
   a fraction like `2/4`, in visible copy, tooltips, accessibility names,
   descriptions or stories. Use hierarchy, a chip, an icon or a plain phrase
@@ -274,7 +260,7 @@ with `node scripts/site/thumbnails.mjs site/dist` and commit `site/thumbs/`.
   `tests/label_joiners.rs` over every string literal in `src/` and `web/src/`;
   content that isn't a label (a shell command, a code sample) takes a
   `// joiners: allow <reason>` comment on or above its line.
-- Run the review checklist in [`docs/pink-design.md`](docs/pink-design.md)
+- Run the review checklist in [`docs/design-system.md`](docs/design-system.md)
   over your component: no private palettes, no off-ladder sizes, no shadows on
   in-flow surfaces, no bounce, no saturated fills.
 - Write your own demo content and `DESCRIPTION`, and keep the component useful
@@ -285,3 +271,14 @@ with `node scripts/site/thumbnails.mjs site/dist` and commit `site/thumbs/`.
 
 Only add code, designs, icons or fonts you have the right to publish under MIT,
 and record third-party sources and their licenses in `THIRD_PARTY_NOTICES.md`.
+
+## Catalog and thumbnail verification
+
+After building and serving the showcase on `127.0.0.1:8765`, run
+`node scripts/site/check-catalog.mjs` (Playwright with Chromium). It exercises
+collection filters, keyboard selection, search and narrow-width layout in
+both themes. Use `PREVIEW_URL` for a different local preview.
+
+Refresh targeted thumbnails with
+`SLUGS=button,file-badge node scripts/site/thumbnails.mjs site/dist`.
+Without `SLUGS` it refreshes the entire catalog.

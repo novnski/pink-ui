@@ -60,7 +60,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Loaders";
-pub const DESCRIPTION: &str = "Every Pink loader on one settings card: the breathing orb, the shimmering working line, glyph and mono spinners, the gradient matrix, skeletons, the upload ring, the boot splash and the Pink mark, each shown where the app shows it, with its timing a click away";
+pub const DESCRIPTION: &str = "A set of determinate and indeterminate loading treatments, including spinners, skeletons and progress rings.";
 
 /// The card: Pink's settings column is 720 less its gutters; four previews
 /// a row want a little more room than a settings page gives them.

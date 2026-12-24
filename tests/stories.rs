@@ -46,7 +46,35 @@ fn slugs_are_unique_and_described() {
     slugs.dedup();
     assert_eq!(slugs.len(), COMPONENTS.len());
     for c in COMPONENTS {
+        assert!(
+            pink_ui::components::CATEGORIES.contains(&c.category),
+            "{} has an unknown category",
+            c.slug
+        );
+        assert!(
+            !c.description.contains("the app pins"),
+            "{} has legacy catalog copy",
+            c.slug
+        );
         assert!(!c.name.is_empty(), "{} has no name", c.slug);
         assert!(!c.description.is_empty(), "{} has no description", c.slug);
+    }
+}
+
+#[test]
+fn collections_keep_core_and_experimental_recipes_separate() {
+    use pink_ui::components::Collection;
+    let find = |slug| COMPONENTS.iter().find(|entry| entry.slug == slug).unwrap();
+    assert_eq!(find("button").collection(), Collection::Core);
+    assert_eq!(find("file-badge").collection(), Collection::Core);
+    assert_eq!(find("data-table").collection(), Collection::Patterns);
+    assert_eq!(find("welcome-screen").collection(), Collection::Labs);
+    assert_eq!(find("chat-composer").collection(), Collection::Labs);
+    for collection in Collection::ALL {
+        assert!(
+            COMPONENTS
+                .iter()
+                .any(|entry| entry.collection() == collection)
+        );
     }
 }

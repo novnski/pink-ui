@@ -66,7 +66,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Tool Call Card";
-pub const DESCRIPTION: &str = "An agent's tool calls as Pink's verb-first sentences: one quiet group line that shimmers while the run is live and names a failure apart, then one row per call on an activity rail, eight settled calls before Show N more, a failed call's own words with Show details and Copy command, and each row folding open to its command and output with copy";
+pub const DESCRIPTION: &str = "A collapsible activity group containing individual calls, live feedback, failures, command output and copy controls.";
 
 // ---------------------------------------------------------------------------
 // Geometry (Pink `transcript.rs` tool row constants)

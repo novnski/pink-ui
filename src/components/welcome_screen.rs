@@ -32,7 +32,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Welcome Screen";
-pub const DESCRIPTION: &str = "The first thing a new workspace shows: a field of Pink's pink cells that pops in from the centre and keeps pulsing outwards, above a pink-tinted question and line, a pink cell button whose glow breathes with the pulse, and its shortcut in key cells";
+pub const DESCRIPTION: &str = "A first-run welcome experiment with animated cell artwork, introductory copy, a primary action and key hints.";
 
 /// The `pink-welcome-screen` package (`components/welcome-screen`): PINK's
 /// pulsing cell field (welcome_mark.rs), its question, line, action and

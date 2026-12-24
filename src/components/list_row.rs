@@ -25,7 +25,7 @@ use crate::{
 };
 
 pub const NAME: &str = "List Row";
-pub const DESCRIPTION: &str = "PINK's sidebar row as a package the app pins: one title column in every scope, the time on the other, a fixed corner where hover actions replace the time, one selected style, and a status indicator that keeps running, waiting, failed and unread apart";
+pub const DESCRIPTION: &str = "A compact selectable list row with a consistent text column, metadata and reserved hover-action area.";
 
 const ICON_SHIELD: &str = "icons/sidebar/shield-warning.svg";
 const ICON_QUESTION: &str = "icons/sidebar/chat-round-question-mark.svg";

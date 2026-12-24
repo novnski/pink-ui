@@ -32,7 +32,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Surface Toolbar";
-pub const DESCRIPTION: &str = "PINK's surface toolbar as a package the app pins: the 38 px control row on the chrome surface, the rounded search field with its magnifier taking the free width, the toggles' glyphs on 28 px icon buttons, latched or quiet, the file editor header's breadcrumb and text controls, and History's compact search and Fetch all";
+pub const DESCRIPTION: &str =
+    "A compact toolbar with search, toggles, breadcrumb and contextual action controls.";
 
 const ICON_SEARCH: &str = "icons/file-tree/magnifer.svg";
 const ICON_TEXT_SEARCH: &str = "icons/file-tree/file-search.svg";

@@ -41,7 +41,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Breakdown Chart";
-pub const DESCRIPTION: &str = "A measure split two ways on Pink's usage page: Show, Group by and Split by rows on segmented tracks, the total with its parts' series dots, stacked columns in the usage chart's frame with hover readouts, and a Breakdown table whose columns and rows glide into order";
+pub const DESCRIPTION: &str = "A grouped measure with series selection, stacked columns, hover readouts and a sortable breakdown.";
 
 /// Pink `icons::CHART`, the Usage page's empty-state tile.
 const ICON_CHART: &str = "icons/breakdown-chart/chart.svg";

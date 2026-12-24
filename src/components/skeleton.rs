@@ -21,7 +21,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Skeleton";
-pub const DESCRIPTION: &str = "PINK's loading skeletons as a package the app pins: full-width ghost rows for a list or settings page, shorter pill rows of varied length for a loading menu, and the ghost label a chip holds while its value resolves, each row breathing a beat behind the one above";
+pub const DESCRIPTION: &str =
+    "Placeholder rows and compact labels that retain the eventual content geometry while loading.";
 
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
     story::view(cx, |window, cx| {

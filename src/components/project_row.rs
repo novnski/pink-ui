@@ -20,7 +20,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Project Row";
-pub const DESCRIPTION: &str = "PINK's project picker rows as a package the app pins: a project's monogram tile, its name with the device tag and the disconnected glyph over its folder, its approvals waiting and tasks running or when it was last active, and the pinned footer's actions under a full-bleed divider";
+pub const DESCRIPTION: &str =
+    "A project-picker row with identity artwork, name, availability and activity metadata.";
 
 const ICON_FOLDER: &str = "icons/sidebar/folder-with-files.svg";
 const ICON_SHIELD: &str = "icons/sidebar/shield-warning.svg";

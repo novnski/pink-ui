@@ -21,7 +21,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Tab Chip";
-pub const DESCRIPTION: &str = "PINK's titlebar tab as a package the app pins: a 28 pt chip with the agent's mark, a Main badge or the role glyph, a truncating title, the status and a close slot that waits under the pointer, and the same slot as a lone chat's semibold title with its menu chevron";
+pub const DESCRIPTION: &str = "A compact titlebar tab with a stable text weight, truncating title, status and reserved close control.";
 
 const ICON_HOME: &str = "icons/tab-bar/home.svg";
 const ICON_FORK: &str = "icons/tab-bar/arrow-fork.svg";

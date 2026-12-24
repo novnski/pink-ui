@@ -21,7 +21,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Question Card";
-pub const DESCRIPTION: &str = "PINK's question card as a package the app pins: the panel an agent's question or approval takes in the composer's place, with a tracked header and page counter, the question, its context as quiet labels over values, numbered options washed when picked, a nested answer field and a footer whose notes keep the primary action on the trailing edge";
+pub const DESCRIPTION: &str = "A multi-option question panel with contextual facts, numbered options, custom answer and a stable action footer.";
 
 /// The card's colours on Pink's theme (PINK composer.rs `render_wizard`).
 pub fn palette(t: &Pink) -> Palette {

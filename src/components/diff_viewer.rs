@@ -66,7 +66,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Diff Viewer";
-pub const DESCRIPTION: &str = "A checkout's changes as Pink's diff pane: one folding section per file with its icon, path and +N −N, hunk bands over unified or side-by-side rows with the changed words washed, a sticky file header, scope and base pickers, and a + on any line to leave a review comment";
+pub const DESCRIPTION: &str = "An interactive file-change viewer with folding, unified and split modes, sticky headers and inline notes.";
 
 const ICON_CHEVRON: &str = "icons/diff-viewer/alt-arrow-right.svg";
 const ICON_DOWN: &str = "icons/diff-viewer/alt-arrow-down.svg";

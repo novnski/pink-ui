@@ -30,7 +30,8 @@ use crate::{
 };
 
 pub const NAME: &str = "File Row";
-pub const DESCRIPTION: &str = "PINK's Files pane rows as a package the app pins: a tree entry as an inset pill indented a level at a time with a turning chevron, artwork and name, the full-width name search result, a folder's loading, empty, error and load-more rows, and a text search's file and matching-line rows";
+pub const DESCRIPTION: &str =
+    "File and folder rows with hierarchy, disclosure, icons, name and search-result variants.";
 
 const CHEVRON: &str = "icons/file-tree/alt-arrow-right.svg";
 const CHEVRON_DOWN: &str = "icons/file-tree/alt-arrow-down.svg";

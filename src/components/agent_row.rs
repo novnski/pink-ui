@@ -19,7 +19,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Agent Row";
-pub const DESCRIPTION: &str = "PINK's Agents list row as a package the app pins: a status dot, or the working spinner while it runs, the title and a quiet status word, then what the agent is doing beside its model, tokens, tool uses and runtime in a trailing column";
+pub const DESCRIPTION: &str =
+    "An agent activity row with a title, current task, state, model, usage and elapsed time.";
 
 /// The colours PINK's Agents list gives a row (`shell/agents.rs`): the
 /// title in the text colour (red when failed), the status word muted, the

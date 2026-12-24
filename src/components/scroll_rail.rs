@@ -19,7 +19,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Scroll Rail";
-pub const DESCRIPTION: &str = "PINK's floating scroll rail as a package the app pins: a quiet thumb at the right edge of a menu while it scrolls, widening and brightening when the pointer reaches the rail, inside a fixed strip so the rows never shift, and the same rail along the bottom of a code fence that scrolls sideways";
+pub const DESCRIPTION: &str =
+    "A compact overlay scrollbar with a fixed reserved strip and enhanced pointer interaction.";
 
 /// A menu's height and its rows, long enough to scroll.
 const MENU_H: f32 = 180.0;

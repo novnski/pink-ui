@@ -51,7 +51,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Data Table";
-pub const DESCRIPTION: &str = "A spreadsheet in one of Pink's card tables: caption headers over hairline rows, ranges under a gliding focus ring, typed in-place edits, tab-separated copy and paste, undo, and columns you sort and resize";
+pub const DESCRIPTION: &str = "A spreadsheet-style grid with ranges, in-place editing, clipboard, undo, sorting and resizable columns.";
 
 const ICON_UNDO: &str = "icons/data-table/undo.svg";
 const ICON_REDO: &str = "icons/data-table/redo.svg";

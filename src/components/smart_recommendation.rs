@@ -1,25 +1,9 @@
-//! Smart Recommendation – one suggested next step and its reason, drawn the
-//! way Pink's Git card recommends its next step (Pink
-//! `changes/git_actions.rs`).
-//!
-//! Two parts are Pink's own, copied as they are:
-//!
-//! - the next-step line (Pink `render_next_git_action`): the step's label in
-//!   medium `text` beside its reason in `text_dim`, 11 px, gap 6;
-//! - the rule that the accent belongs to the button that performs the step
-//!   (Pink `git_step_button`): Accept wears the Git card's accent plate while
-//!   the recommendation is the shown option, and turns back into the plain
-//!   card button once an alternative is picked. Both are the Git card's 26 px
-//!   buttons (Pink `git_button` / `git_primary_button`), drawn by the
-//!   `pink-git-card` package PINK pins.
-//!
-//! The rest is Pink's language around them: the card is the settings card
-//! surface with the Git card's insets; its header folds the line away on the
-//! changes pane's file-header recipe (Pink `changes.rs render_file_header`);
-//! the confidence signal is Pink's subagent status badge (a 6 px dot and an
-//! 11 px medium word); Alternatives opens a keyboard menu above its button
-//! (`popover_card` + `menu_row_nav`, Escape, a click outside or a pick closes
-//! it); and Accept swaps the buttons for one green glyph and word with Undo.
+//! Smart Recommendation: a suggested action, its rationale and alternative
+//! choices. The recommendation is a judgment of fit, not a measured probability.
+//! The action the user has selected is the primary control, whether that is
+//! the suggested option or an alternative. Acceptance and Undo are explicit.
+//! The disclosure, menu, focus behavior and shared button/surface tokens
+//! keep this composition consistent with the rest of the library.
 //!
 //! ```ignore
 //! SmartRecommendation::new("sync", vec![
@@ -50,7 +34,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Smart Recommendation";
-pub const DESCRIPTION: &str = "A suggested next step with its reason and a confidence signal: alternatives to switch to, the accent on the button that accepts it, and undo";
+pub const DESCRIPTION: &str = "A recommendation with a clear rationale, a qualitative fit assessment, alternative choices and an explicit accept or undo action.";
 
 /// The header strip: Pink's file-header height (`surface_chrome::HEADER_HEIGHT`,
 /// the 38 pt titlebar).
@@ -65,7 +49,6 @@ const GIT_GAP: f32 = space::S6;
 /// Pink's own Solar glyphs (`icons::ALT_ARROW_RIGHT`, `CHECK`, `MAGIC_WAND_3`).
 const ICON_CHEVRON: &str = "icons/smart-recommendation/alt-arrow-right.svg";
 const ICON_CHECK: &str = "icons/smart-recommendation/check.svg";
-const ICON_MARK: &str = "icons/smart-recommendation/magic-wand-3.svg";
 
 /// How sure the recommendation is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -80,33 +63,16 @@ pub enum Signal {
 impl Signal {
     pub fn text(self) -> &'static str {
         match self {
-            Signal::None => "No signal",
-            Signal::Weak => "Weak signal",
-            Signal::Good => "Good signal",
-            Signal::Strong => "Strong signal",
+            Signal::None => "Not assessed",
+            Signal::Weak => "Weak fit",
+            Signal::Good => "Good fit",
+            Signal::Strong => "Strong fit",
         }
     }
 
-    /// The short form the Alternatives menu shows beside each option.
+    /// The compact form the alternatives menu shows beside each option.
     fn word(self) -> &'static str {
-        match self {
-            Signal::None => "No signal",
-            Signal::Weak => "Weak",
-            Signal::Good => "Good",
-            Signal::Strong => "Strong",
-        }
-    }
-
-    /// The badge's dot, from Pink's subagent status tones
-    /// (`transcript.rs`): done `success`, running `accent`, interrupted
-    /// `warning`, anything else `content_faint`.
-    fn tone(self, t: &Pink) -> Hsla {
-        match self {
-            Signal::Strong => t.readable_tone(t.success, 1.0),
-            Signal::Good => t.accent,
-            Signal::Weak => t.readable_tone(t.warning, 1.0),
-            Signal::None => t.content_faint,
-        }
+        self.text()
     }
 }
 
@@ -116,7 +82,7 @@ pub struct Recommendation {
     /// Short name of the step, e.g. "Incremental sync": the line's label and
     /// the Accept button's object.
     pub label: SharedString,
-    /// One sentence why, shown after the label; `**text**` is set in medium
+    /// One sentence why, shown below the label; `**text**` is set in medium
     /// `text` against the `text_dim` reason.
     pub reason: SharedString,
     pub signal: Signal,
@@ -415,13 +381,6 @@ impl RenderOnce for SmartRecommendation {
                     ),
             )
             .child(
-                svg()
-                    .path(ICON_MARK)
-                    .size(px(icon_size::SM))
-                    .flex_none()
-                    .text_color(t.text_muted),
-            )
-            .child(
                 div()
                     .flex_1()
                     .min_w_0()
@@ -489,6 +448,9 @@ impl RenderOnce for SmartRecommendation {
             .flex_none()
             .flex()
             .flex_row()
+            .flex_wrap()
+            .max_w_full()
+            .justify_end()
             .items_center()
             .gap(px(GIT_GAP));
 
@@ -594,7 +556,7 @@ impl RenderOnce for SmartRecommendation {
                 .child(undo);
         } else {
             let label = format!("Accept {}", sentence_object(&current.label));
-            let accept = git_step_button("accept", format!("{key}-accept"), label, recommended, &t)
+            let accept = git_step_button("accept", format!("{key}-accept"), label, &t)
                 .track_focus(&focus_accept)
                 .on_click({
                     let state = state.clone();
@@ -621,6 +583,7 @@ impl RenderOnce for SmartRecommendation {
         let foot = div()
             .flex()
             .flex_row()
+            .flex_wrap()
             .items_center()
             .gap(px(space::S8))
             .min_h(px(GIT_BUTTON_HEIGHT))
@@ -665,27 +628,24 @@ impl RenderOnce for SmartRecommendation {
     }
 }
 
-/// The next-step line (Pink `render_next_git_action`): the label in medium
-/// `text`, the reason in `text_dim`, 11 px, gap 6, the reason wrapping
-/// beside the label. Pink aligns the two on their baseline; GPUI's text
-/// reports none, and with one type style top alignment lands on the same
-/// line.
+/// Separate the recommendation from its rationale. The text reads in order
+/// and remains readable when it wraps in a narrow surface.
 fn next_step_line(option: &Recommendation, t: &Pink) -> Stateful<Div> {
     let (reason, bold) = parse_reason(&option.reason);
-    let runs = reason_runs(&reason, &bold, t.text_dim, t.text);
+    let dim = t.readable_muted(0.85);
+    let runs = reason_runs(&reason, &bold, dim, t.text);
     div()
         .id("next-step")
         .role(Role::Group)
         .aria_label(SharedString::from(format!("{}. {reason}", option.label)))
         .flex()
-        .flex_row()
-        .items_start()
-        .gap(px(GIT_GAP))
+        .flex_col()
+        .gap(px(space::S4))
         .min_w_0()
-        .type_style(TextStyle::Caption)
+        .type_style(TextStyle::Footnote)
         .child(
             div()
-                .flex_none()
+                .type_style(TextStyle::Body)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(t.text)
                 .child(option.label.clone()),
@@ -694,31 +654,18 @@ fn next_step_line(option: &Recommendation, t: &Pink) -> Stateful<Div> {
             line.child(
                 div()
                     .min_w_0()
-                    .text_color(t.text_dim)
+                    .text_color(dim)
                     .child(StyledText::new(reason).with_runs(runs)),
             )
         })
 }
 
-/// The confidence signal as Pink's subagent status badge (`transcript.rs`):
-/// a 6 px dot and an 11 px medium word in `content_muted`, gap 6.
-fn signal_badge(signal: Signal, label: &'static str, t: &Pink) -> Div {
+/// A fit assessment is supporting text, not a running/success status.
+fn signal_badge(_signal: Signal, label: &'static str, t: &Pink) -> Div {
     div()
         .flex_none()
-        .flex()
-        .flex_row()
-        .items_center()
-        .gap(px(space::S6))
         .type_style(TextStyle::Caption)
-        .font_weight(FontWeight::MEDIUM)
-        .text_color(t.content_muted)
-        .child(
-            div()
-                .size(px(space::S6))
-                .flex_none()
-                .rounded_full()
-                .bg(signal.tone(t)),
-        )
+        .text_color(t.readable_muted(0.85))
         .child(label)
 }
 
@@ -761,29 +708,21 @@ fn git_button(
     git_button_base(id, label, &style, t).on_hover(motion::hover_listener(hover_key))
 }
 
-/// The button that performs the shown step (Pink `git_step_button`): the
-/// Git card's accent plate (`git_primary_button`: `accent_strong` → 88%,
-/// medium `on_accent`, no edge) when it carries the recommendation, the plain
-/// card button otherwise.
+/// The button that performs the selected option is always visually primary.
 fn git_step_button(
     id: &'static str,
     hover_key: String,
     label: impl Into<SharedString>,
-    accents: bool,
     t: &Pink,
 ) -> Stateful<Div> {
-    if accents {
-        let fill = t.accent_strong;
-        let style = git::ButtonStyle {
-            fill: motion::hover_blend(&hover_key, fill, fill.opacity(0.88)),
-            border: gpui::transparent_black(),
-            text: t.on_accent,
-            weight: Some(FontWeight::MEDIUM),
-        };
-        git_button_base(id, label, &style, t).on_hover(motion::hover_listener(hover_key))
-    } else {
-        git_button(id, hover_key, label, t)
-    }
+    let fill = t.accent_strong;
+    let style = git::ButtonStyle {
+        fill: motion::hover_blend(&hover_key, fill, fill.opacity(0.88)),
+        border: gpui::transparent_black(),
+        text: t.on_accent,
+        weight: Some(FontWeight::MEDIUM),
+    };
+    git_button_base(id, label, &style, t).on_hover(motion::hover_listener(hover_key))
 }
 
 /// The "Recommended" marker beside the first option: Pink's "Default" ghost
@@ -959,7 +898,7 @@ pub fn demo_options() -> Vec<Recommendation> {
 fn test_run_options() -> Vec<Recommendation> {
     vec![
         Recommendation::new("affected", "Affected tests only", Signal::Strong)
-            .reason("The change touches 3 packages; their **412 tests** cover every changed line."),
+            .reason("The change touches 3 packages; run their **412 tests** first, then use the full suite if needed."),
         Recommendation::new("full", "Full suite", Signal::Good).reason(
             "All 6,880 tests in about **18 minutes**. Catches what the dependency graph misses.",
         ),
@@ -999,6 +938,14 @@ mod tests {
         assert!(!text.contains("**"));
         let (text, bold) = parse_reason("**Skip tonight** keeps data.");
         assert_eq!(&text[bold[0].clone()], "Skip tonight");
+    }
+
+    #[test]
+    fn fit_labels_do_not_imply_measured_probability() {
+        assert_eq!(Signal::Strong.text(), "Strong fit");
+        assert_eq!(Signal::Good.text(), "Good fit");
+        assert_eq!(Signal::Weak.text(), "Weak fit");
+        assert_eq!(Signal::None.text(), "Not assessed");
     }
 
     #[test]

@@ -20,6 +20,12 @@ const wait = Number(process.env.WAIT ?? 3000);
 const VIEW = { width: 900, height: 640 };
 const ASPECT = 900 / 640;
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'catalog.json'), 'utf8'));
+// Optional comma-separated component slugs for focused refresh. The default
+// remains the complete catalog, as in CI and full visual regression runs.
+const requested = process.env.SLUGS?.split(',').map(s => s.trim()).filter(Boolean) ?? [];
+const selected = requested.length ? catalog.components.filter(c => requested.includes(c.slug)) : catalog.components;
+const unknown = requested.filter(slug => !selected.some(c => c.slug === slug));
+if (unknown.length) throw new Error(`Unknown component slugs: ${unknown.join(', ')}`);
 const out = path.resolve(process.argv[3] ?? 'site/thumbs');
 fs.mkdirSync(out, { recursive: true });
 
@@ -80,8 +86,8 @@ async function open(slug, dark) {
 let failures = 0;
 for (const dark of [false, true]) {
   const theme = dark ? 'dark' : 'light';
-  await open(catalog.components[0].slug, dark);
-  for (const c of catalog.components) {
+  await open(selected[0].slug, dark);
+  for (const c of selected) {
     panicked = false;
     try {
       await page.evaluate((slug) => window.pinkui.show(slug), c.slug);

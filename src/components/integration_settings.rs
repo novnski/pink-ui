@@ -37,7 +37,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Integration Settings";
-pub const DESCRIPTION: &str = "A connected service on a Pink settings card: a switch that folds the card to its header when off, a token to show, copy and rotate, an address checked as you type, a sync cadence on a segmented track, a time-zone pop-up menu, and a footer that holds edits until you save";
+pub const DESCRIPTION: &str = "An integration settings pattern with enablement, validation, token display, synchronization cadence and unsaved-change feedback.";
 
 const ICON_EYE: &str = "icons/integration-settings/eye.svg";
 const ICON_EYE_CLOSED: &str = "icons/integration-settings/eye-closed.svg";

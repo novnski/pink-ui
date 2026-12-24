@@ -20,7 +20,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Queue Row";
-pub const DESCRIPTION: &str = "PINK's message queue as a package the app pins: the tray tucked behind the composer and its compact rows, each with a drag marker, the message and its delivery status, image thumbnails and a +N count, permanent Remove and Edit discs and one Send now or Steer now capsule, or Save and Cancel while the message is edited in the composer";
+pub const DESCRIPTION: &str =
+    "Queued-message presentation with status, thumbnails, ordering, editing and delivery actions.";
 
 const ICON_DRAG: &str = "icons/agent-steering/queue-drag-handle.svg";
 const ICON_EDIT: &str = "icons/agent-steering/pen.svg";

@@ -1,13 +1,10 @@
 //! pink-ui: animated components for [GPUI](https://gpui.rs).
 //!
-//! Seventy-two components, one file each, drawn by GPUI natively and in the
-//! browser through its web platform. Every component is drawn in Pink's design
-//! language ([`pink`]: the app's tokens, ladders, controls, motion and loaders)
-//! and follows light and dark mode. Call [`init`] once at startup, then render
-//! any component; [`components::COMPONENTS`] lists them all with a demo story.
-//!
-//! Components are builders you drop into any element tree, the same way
-//! Pink's controls work:
+//! An independent, composable design system for GPUI, with shared semantic
+//! tokens and live native and WebAssembly stories. Call [`init`] at startup.
+//! [`components::COMPONENTS`] lists the library and its example recipes.
+//! The [`design`] module is the public foundation; the historic `pink`
+//! module stays available for existing consumers.
 //!
 //! ```no_run
 //! use pink_ui::components::profile_menu::{ProfileMenu, ProfileSetup};
@@ -42,6 +39,14 @@ pub mod pink;
 pub mod primitives;
 pub mod story;
 pub mod theme;
+
+/// Shared design tokens, roles, geometry and component recipes.
+/// The implementation currently lives in the compatibility `pink` module;
+/// both paths refer to the same types and functions.
+pub mod design {
+    pub use crate::pink::Pink as Tokens;
+    pub use crate::pink::*;
+}
 
 pub use assets::Assets;
 pub use interaction::HoverFill;

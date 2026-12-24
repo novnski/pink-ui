@@ -21,7 +21,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Attachment Thumb";
-pub const DESCRIPTION: &str = "PINK's attachment thumbnails as a package the app pins: 112×80 tiles above a sent message, dimmed under an upload ring or spinner while their bytes cross, dashed when a file could not load and pulsing while one loads, and 56 pt squares staged above the composer with a remove disc that appears on hover";
+pub const DESCRIPTION: &str = "Attachment artwork with loading, upload, failure and removal states; fixed-size message tiles and square composer thumbnails.";
 
 /// Pink: `icons::CLOSE`.
 const ICON_CLOSE: &str = "icons/image-lightbox/close.svg";

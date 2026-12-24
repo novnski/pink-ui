@@ -15,7 +15,8 @@ use gpui::{AnyView, App, Window, div, prelude::*, px};
 use crate::{pink::Pink, story};
 
 pub const NAME: &str = "Composer Pill";
-pub const DESCRIPTION: &str = "PINK's composer surface as a package the app pins: the rounded, hairline-bordered pill the composer, the question wizard and the queue tray share, lifted on an opaque window and tightening its corners as it docks to the pane's edge";
+pub const DESCRIPTION: &str =
+    "A rounded composer and stacked-panel surface with a hairline and docked-corner variation.";
 
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
     story::view(cx, |_, cx| {

@@ -19,7 +19,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Place Tab";
-pub const DESCRIPTION: &str = "PINK's right-pane place tabs as a package the app pins: a 36 pt row of fixed 112 pt tabs whose glyph turns into the close control under the pointer, a truncating title and the unsaved dot, the Agents place's pinned home tab, the add button and the fades over a scrolled strip";
+pub const DESCRIPTION: &str = "A fixed-width inspector tab with a title, active or unsaved state, close control and overflow.";
 
 const ICON_TERMINAL: &str = "icons/terminal/terminal.svg";
 const ICON_DOCUMENT: &str = "icons/command-menu/document.svg";

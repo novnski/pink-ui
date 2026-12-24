@@ -21,7 +21,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Command Row";
-pub const DESCRIPTION: &str = "PINK's command palette rows as a package the app pins: an action's glyph, label and shortcut, an extension command's name beside its label, a matching thread's summary over its attribution, the centred show more row, the quiet section headings, the status line and the footer's key hints";
+pub const DESCRIPTION: &str = "A command or search-result row with icon, label, keyboard shortcut, metadata, sections and key legends.";
 
 const ICON_NEW: &str = "icons/command-menu/pen-new-square.svg";
 const ICON_SETTINGS: &str = "icons/command-menu/settings-minimalistic.svg";

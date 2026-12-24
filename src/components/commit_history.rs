@@ -67,7 +67,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Commit History";
-pub const DESCRIPTION: &str = "A repository's commits as Pink's History pane: a lane graph that traces every branch and merge, branch, remote and tag pills, author, date and SHA columns you can resize and reorder, and a toolbar to search, fetch and fold the list down to branch tips";
+pub const DESCRIPTION: &str = "A repository history pattern with a branch graph, labels, resizable and reorderable columns, search and filters.";
 
 const ICON_BRANCH: &str = "icons/commit-history/git-branch.svg";
 const ICON_CLOUD: &str = "icons/commit-history/cloud.svg";

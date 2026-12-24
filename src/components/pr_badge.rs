@@ -20,7 +20,8 @@ use crate::{
 };
 
 pub const NAME: &str = "PR Badge";
-pub const DESCRIPTION: &str = "PINK's pull request badges as a package the app pins: the compact sidebar badge with the number in mono, toned by the pull request's state, and the composer chip that leads with the pull request glyph and says Draft for an open draft, washed in its tone and brighter under the pointer";
+pub const DESCRIPTION: &str =
+    "A compact pull-request reference with readable state and number, including draft state.";
 
 const ICON_PULL_REQUEST: &str = "icons/git-actions/git-pull-request.svg";
 

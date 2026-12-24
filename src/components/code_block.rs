@@ -25,7 +25,7 @@ const COPY_CHECK: &str = "icons/markdown-message/copy-check.svg";
 const WRAP_TEXT: &str = "icons/markdown-message/wrap-text.svg";
 
 pub const NAME: &str = "Code Block";
-pub const DESCRIPTION: &str = "PINK's fenced-code chrome as a package the app pins: the rounded frame, the header strip with the language on the left, its square glyph action and Copy action that grows a Copied label, and the medium-weight strip over a tool's output or inline diff";
+pub const DESCRIPTION: &str = "A fenced code surface with language label, code actions and copy feedback; usable for snippets, command output and diffs.";
 
 /// The theme's frame colours (PINK `code_block_frame`/`code_block_header`).
 pub fn frame_style(t: &Pink) -> FrameStyle {

@@ -59,7 +59,7 @@ pub use package::{
 };
 
 pub const NAME: &str = "Comment Thread";
-pub const DESCRIPTION: &str = "An inline review thread pinned to a line: replies with their authors, an assistant whose summary folds open onto the activity rail, a shimmering working line while it answers @mentions, and Pink's draft card to reply";
+pub const DESCRIPTION: &str = "An inline review thread with authors, replies, collapsible assistant activity and a reply draft.";
 
 /// The glyph an assistant without an avatar image wears (Pink `icons::BOT`).
 pub const ASSISTANT_MARK: &str = "icons/comment-thread/bot.svg";

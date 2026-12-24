@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Notice";
-pub const DESCRIPTION: &str = "PINK's in-context notice as a package the app pins: an opaque plate in the danger or warning tone on the stack ladder's notice step, a title row with the tone glyph, the medium title, capsule actions and a Copy message button that wraps under the title in a narrow pane, and the message on its own line";
+pub const DESCRIPTION: &str = "An in-context warning or error with a title, readable explanation and responsive recovery actions.";
 
 const ICON_DANGER: &str = "icons/chat-composer/danger-triangle.svg";
 const ICON_COPY: &str = "icons/chat-composer/copy.svg";

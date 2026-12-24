@@ -52,7 +52,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Settings Page";
-pub const DESCRIPTION: &str = "Pink's settings window: sections in a sidebar with a search that jumps to any setting and marks it, and pages of titled cards whose rows hold switches, segmented tracks and pop-up menus, each with a reset back to its default";
+pub const DESCRIPTION: &str = "A searchable settings navigation example with grouped fields, switches, selection controls and reset actions.";
 
 /// The navigation glyphs of Pink's built-in sections (Pink
 /// `SettingsSection::icon`), Solar Linear.

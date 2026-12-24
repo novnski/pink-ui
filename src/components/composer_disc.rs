@@ -16,7 +16,8 @@ use gpui::{AnyView, App, IntoElement, Window, div, prelude::*, px, svg};
 use crate::{pink::Pink, story};
 
 pub const NAME: &str = "Composer Disc";
-pub const DESCRIPTION: &str = "PINK's composer discs as a package the app pins: the round primary button that sends, queues or steers, solid when it can act and recessed when the draft is empty, with its arrow in the accent while the field waits for text, and the quieter Stop beside it while a run is live";
+pub const DESCRIPTION: &str =
+    "A round submit or stop control with distinct empty, ready and running states.";
 
 const ICON_ARROW_UP: &str = "icons/chat-composer/arrow-up.svg";
 const ICON_QUEUE_SEND: &str = "icons/chat-composer/queue-send.svg";

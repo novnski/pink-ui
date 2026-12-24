@@ -28,7 +28,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Overview Card";
-pub const DESCRIPTION: &str = "PINK's thread overview as a package the app pins, in T3 Code's thread details grammar: a 280 px card that sits beside the conversation while a readable chat lane still fits (the chat stays centred, shifts left only as far as it must, and narrows only at the canvas's padding), and turns into a popover when it does not. Every control is one 32 pt row with a 16 pt glyph and a 13 pt medium label; split controls pair an action with its options behind a chevron, select rows open a menu, and lists end in Show more. Sections hold the workspace and its editor and scripts, the branch, commit and changes with their line counts, pull requests, lineage with folded previous agents, related chats and artifacts, in one order that scrolls past its height";
+pub const DESCRIPTION: &str = "An experimental thread details inspector with action rows, repository context, lineage, related items and artifacts.";
 
 const ICONS: &str = "icons/overview-card";
 

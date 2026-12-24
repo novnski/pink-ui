@@ -26,7 +26,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Diff Rows";
-pub const DESCRIPTION: &str = "PINK's diff row chrome as a package the app pins: the notice under a file header, the hunk band, the note a line can carry, and a line's bar, gutters and marker around the code, unified on one row or split around a hairline";
+pub const DESCRIPTION: &str = "Unified and side-by-side change rows with gutters, changed-line marks, hunk labels and review notes.";
 
 /// The diff's code size, gutter and band size, note size and line height at
 /// the default code font size (PINK changes.rs `DIFF_TEXT_SIZE` and

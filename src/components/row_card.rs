@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Row Card";
-pub const DESCRIPTION: &str = "PINK's transcript row cards as a package the app pins: a bordered card with the settings row anatomy, a 28px tile, a medium title over a quiet detail line and the actions in one trailing column, either wrapping under the text when narrow (a helper agent's card, with its type badge and status dot) or on one line (an automation's card)";
+pub const DESCRIPTION: &str = "An adaptable item card with an identity tile, title, secondary detail and trailing actions that wrap at narrow widths.";
 
 const ICON_HELIX: &str = "icons/subagent-cards/helix.svg";
 const ICON_SPLIT: &str = "icons/subagent-cards/columns-2.svg";

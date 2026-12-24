@@ -86,12 +86,49 @@
   }
   for (const el of document.querySelectorAll('[data-count]')) el.textContent = counts.all;
 
+  const collectionDescriptions = {
+    All: 'Every component and experimental recipe, including historical examples.',
+    Core: 'Single-purpose building blocks. These are the first candidates for the shared design-system review.',
+    Patterns: 'Reusable task-oriented combinations of controls. Use these as starting points, not rigid layouts.',
+    Labs: 'Specialized and historical demonstrations. Useful for exploring ideas; not a stable component contract.',
+  };
+  let collection = 'Core';
   let category = 'All';
   let query = '';
 
+  function inCollection(c) {
+    return collection === 'All' || c.collection === collection;
+  }
+
+  function renderCollections() {
+    $('#collections').innerHTML = ['Core', 'Patterns', 'Labs', 'All'].map(name => {
+      const count = name === 'All' ? components.length : components.filter(c => c.collection === name).length;
+      return `<button type="button" class="collection-tab" data-collection="${name}" aria-pressed="${name === collection}">${name}<span>${count}</span></button>`;
+    }).join('');
+    updateCollections();
+  }
+
+  function updateCollections() {
+    for (const button of $('#collections').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.collection === collection));
+    }
+    $('#collection-note').textContent = collectionDescriptions[collection];
+  }
+
+  $('#collections').addEventListener('click', e => {
+    const button = e.target.closest('button[data-collection]');
+    if (!button) return;
+    collection = button.dataset.collection;
+    category = 'All';
+    updateCollections();
+    renderChips();
+    renderCatalog();
+  });
+
   function renderChips() {
     const chips = ['All', ...catalog.categories].map((name) => {
-      const n = name === 'All' ? components.length : components.filter((c) => c.category === name).length;
+      const n = components.filter(c => inCollection(c) && (name === 'All' || c.category === name)).length;
+      if (!n && name !== 'All') return '';
       return `<button class="chip" type="button" data-category="${escapeHtml(name)}" aria-pressed="${name === category}">${escapeHtml(name)}<small>${n}</small></button>`;
     });
     $('#chips').innerHTML = chips.join('');
@@ -104,27 +141,30 @@
         <img data-thumb="${c.slug}" src="${thumb(c.slug)}" alt="${escapeHtml(c.name)} preview" loading="lazy" decoding="async" onerror="this.remove()">
       </div>
       <div class="card-body">
-        <div class="card-head"><h3>${escapeHtml(c.name)}</h3></div>
+        <div class="card-head"><h3>${escapeHtml(c.name)}</h3><span class="card-kind">${escapeHtml(c.collection)}</span></div>
         <p>${escapeHtml(c.description)}</p>
       </div>
     </a>`;
   }
 
   function matches(c) {
+    if (!inCollection(c)) return false;
     if (category !== 'All' && c.category !== category) return false;
     if (!query) return true;
-    const hay = `${c.name} ${c.category} ${c.description}`.toLowerCase();
+    const hay = `${c.name} ${c.category} ${c.collection} ${c.description}`.toLowerCase();
     return query.split(/\s+/).every((word) => hay.includes(word));
   }
 
   function renderCatalog() {
     const shown = components.filter(matches);
+    $('#result-count').textContent = `${shown.length} ${shown.length === 1 ? 'result' : 'results'} in ${collection === 'All' ? 'all collections' : collection}`;
     let html;
     if (!shown.length) {
-      html = `<p class="empty">No component matches “${escapeHtml(query)}”.</p>`;
+      html = `<p class="empty">No component matches “${escapeHtml(query)}”. Try a different search or collection.</p>`;
     } else if (category === 'All' && !query) {
       html = catalog.categories.map((name) => {
         const list = shown.filter((c) => c.category === name);
+        if (!list.length) return '';
         return `<div class="section-title"><h2>${escapeHtml(name)}</h2><span>${list.length}</span></div>
           <div class="grid">${list.map(card).join('')}</div>`;
       }).join('');
@@ -139,7 +179,9 @@
     const b = e.target.closest('button');
     if (!b) return;
     category = b.dataset.category;
-    renderChips();
+    for (const chip of $('#chips').querySelectorAll('button')) {
+      chip.setAttribute('aria-pressed', String(chip.dataset.category === category));
+    }
     renderCatalog();
   });
   $('#search').addEventListener('input', (e) => {
@@ -435,10 +477,10 @@
 // Once at startup, with \`pink_ui::Assets\` as the app's asset source:
 pink_ui::init(cx);`;
     $('#usage').innerHTML = `
-      <div class="prose">${renderDocs(moduleDocs(source), c.name)}</div>
       <div class="prose"><h3>Setup</h3><p>Every component is a builder: build it and drop it into <code>.child(…)</code>. Root views call <code>motion::frame</code> and add <code>motion::driver()</code> so hovers and glides animate; see the <a href="${REPO}#using-it-in-an-app">README</a>.</p></div>
       ${codeBlock(setup)}
-      ${story ? `<div class="prose"><h3>This demo</h3></div>${codeBlock(story, { name: `${c.source} story` })}` : ''}`;
+      ${story ? `<div class="prose"><h3>This demo</h3></div>${codeBlock(story, { name: `${c.source} story` })}` : ''}
+      <details class="implementation-notes"><summary>Implementation notes</summary><div class="prose"><p>Some source comments preserve historical implementation context; the library’s current design principles govern new work.</p>${renderDocs(moduleDocs(source), c.name)}</div></details>`;
     $('#source').innerHTML = `
       ${codeBlock(source, { name: c.source, numbered: true, extraClass: 'source' })}
       <p class="prose"><a href="${REPO}/blob/main/${c.source}">View ${escapeHtml(c.source)} on GitHub →</a></p>`;
@@ -473,7 +515,8 @@ pink_ui::init(cx);`;
     $('#crumb').textContent = c.category;
     $('#name').textContent = c.name;
     $('#description').textContent = c.description;
-    $('#badges').innerHTML = `<span class="badge">${escapeHtml(c.category)}</span>`;
+    $('#badges').innerHTML = `<span class="badge">${escapeHtml(c.collection)}</span><span class="badge">${escapeHtml(c.category)}</span>`;
+    $('#collection-context').textContent = collectionDescriptions[c.collection] || '';
     for (const a of document.querySelectorAll('#side a')) {
       if (a.dataset.slug === c.slug) {
         a.setAttribute('aria-current', 'page');
@@ -503,7 +546,7 @@ pink_ui::init(cx);`;
 
   function showHome(anchor) {
     currentSlug = null;
-    document.title = 'pink-ui: animated components for GPUI';
+    document.title = 'Pink UI — A design system for GPUI';
     $('#page').hidden = true;
     $('#home').hidden = false;
     if (anchor) document.getElementById(anchor)?.scrollIntoView();
@@ -516,6 +559,7 @@ pink_ui::init(cx);`;
     else showHome(slug || null);
   }
 
+  renderCollections();
   renderChips();
   renderCatalog();
   renderSide();

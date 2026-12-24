@@ -18,7 +18,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Icon Button";
-pub const DESCRIPTION: &str = "PINK's titlebar icon button as a package the app pins: a square that grows with the Interface size between the 24 pt minimum hit and 32 pt, the control radius, a hover wash and a centred glyph";
+pub const DESCRIPTION: &str = "A compact icon-only button with a centered glyph, hover and focus treatment, and size-aware hit area.";
 
 const ICON_SIDEBAR: &str = "icons/settings-page/sidebar-minimalistic-left.svg";
 const ICON_BACK: &str = "icons/settings-page/arrow-left.svg";

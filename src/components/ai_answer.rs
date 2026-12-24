@@ -69,7 +69,7 @@ use crate::{
 };
 
 pub const NAME: &str = "AI Answer";
-pub const DESCRIPTION: &str = "One assistant turn as Pink's transcript draws it: the question in a bubble, the searches and pages behind the reply folded into a tool group, an answer that fades in as it streams with citations that preview their source, and Retry and Copy on hover once it settles";
+pub const DESCRIPTION: &str = "An assistant response with a prompt, collapsible activity, streamed text, contextual citations and retry or copy actions.";
 
 const ICON_COPY: &str = "icons/ai-answer/copy.svg";
 const ICON_COPY_CHECK: &str = "icons/ai-answer/copy-check.svg";

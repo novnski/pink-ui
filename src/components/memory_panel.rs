@@ -56,7 +56,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Memory Panel";
-pub const DESCRIPTION: &str = "What the assistant remembers about you on a Pink settings card: filter by category, pin, edit in place or forget a memory with an Undo countdown, add your own, or pause memory with its switch";
+pub const DESCRIPTION: &str = "A memory-management example with categorized entries, editing, pinning, undo, an add action and a pause control.";
 
 /// Pink `icons::PIN`, `icons::PEN` and `icons::TRASH_BIN_MINIMALISTIC`: the
 /// row's actions.

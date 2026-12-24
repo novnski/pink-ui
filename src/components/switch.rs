@@ -19,7 +19,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Switch";
-pub const DESCRIPTION: &str = "PINK's toggle switch as a package the app pins: a macOS-style pill whose white knob slides right and whose track fills with the accent when on, drawn at any point of its travel so the host can ease it";
+pub const DESCRIPTION: &str = "A two-state switch with a sliding thumb, semantic selected track and host-controlled animation.";
 
 pub fn story(_window: &mut Window, cx: &mut App) -> AnyView {
     story::view(cx, |_, cx| {

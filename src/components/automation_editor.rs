@@ -60,7 +60,7 @@ mod package {
 pub use package::*;
 
 pub const NAME: &str = "Automation Editor";
-pub const DESCRIPTION: &str = "The form behind a scheduled prompt on a Pink settings card: a name and message, a schedule picked from five kinds with weekday chips and the cadence spelled out beside a clock, where each run goes, the model, folded extra options, and a host review that has to pass before Save";
+pub const DESCRIPTION: &str = "A schedule editor with prompt, cadence, destination, model, extra options and validation before save.";
 
 const ICON_CLOCK: &str = "icons/automation-editor/clock-circle.svg";
 const ICON_FOLDER: &str = "icons/automation-editor/folder.svg";

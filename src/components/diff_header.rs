@@ -32,7 +32,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Diff Header";
-pub const DESCRIPTION: &str = "PINK's Changes pane chrome as a package the app pins: file headers with a turning disclosure, artwork, mono path and counts, the sticky copy held over the list, the summary strip, and the pane header's scope trigger, branch to base selector, Git chip, pinned commit and menu rows";
+pub const DESCRIPTION: &str = "A diff file header and toolbar with disclosure, filename, change counts, comparison controls and sticky summary.";
 
 const CHEVRON: &str = "icons/diff-viewer/alt-arrow-right.svg";
 const DOWN: &str = "icons/diff-viewer/alt-arrow-down.svg";

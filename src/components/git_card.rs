@@ -24,7 +24,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Git Card";
-pub const DESCRIPTION: &str = "PINK's Git card chrome as a package the app pins: the card over the diff, branch and remote facts, the recommended step, pull request status and panel, file checkpoints, picked files with Stage and Unstage, and outlined buttons with the accent on the step to take";
+pub const DESCRIPTION: &str = "A developer-tool example for repository status, staging, checkpoints, pull requests and action presentation.";
 
 /// A secondary card button's colours.
 pub fn secondary(t: &Pink) -> ButtonStyle {

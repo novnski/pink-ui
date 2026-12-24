@@ -24,7 +24,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Settings Parts";
-pub const DESCRIPTION: &str = "PINK's settings row parts as a package the app pins: the page title with its count, the identity tile at a row's leading edge, the quiet facts line under a row title, the outlined and active status badges, the row of preview cards for picking a visual option, and the red error and amber warning strips a card shows above its rows";
+pub const DESCRIPTION: &str = "Reusable settings elements: title, identity tile, facts, status badges, preview tiles and validation notices.";
 
 const ICON_TILE: &str = "icons/settings-page/monitor.svg";
 const ICON_DANGER: &str = "icons/settings-page/danger-triangle.svg";

@@ -40,7 +40,7 @@ use crate::{
 };
 
 pub const NAME: &str = "Approval Card";
-pub const DESCRIPTION: &str = "An agent's request to act, asked in the composer's place: the action and its context, numbered choices you can pick with 1 to 9, a countdown PINK answers for you unless you keep waiting, and a quiet one-line record in the transcript once it is answered";
+pub const DESCRIPTION: &str = "A demonstration of an explicit agent approval request, including action details, numbered choices and a historical timed-answer behavior. Review the host policy before reuse.";
 
 const ICON_QUESTION: &str = "icons/approval-card/chat-round-line.svg";
 

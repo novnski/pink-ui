@@ -56,7 +56,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Markdown Message";
-pub const DESCRIPTION: &str = "An AI reply rendered from markdown the way Pink's transcript draws it: headings, accent list markers and task checkboxes, quotes, frameless tables and code fences with syntax colors, Fit and Copy, with streamed text dissolving in as it arrives";
+pub const DESCRIPTION: &str =
+    "A rich-text message with headings, lists, quotes, tables, fenced code and streamed text.";
 
 // ---------------------------------------------------------------------------
 // Metrics (Pink: `markdown/render.rs`)

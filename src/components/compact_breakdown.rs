@@ -38,7 +38,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Compact Breakdown";
-pub const DESCRIPTION: &str = "A total and its parts laid out like Pink's usage summary: the total in display type over a split bar, one row per part with its series dot, share and change, and a period switch that glides the rows into their new order";
+pub const DESCRIPTION: &str =
+    "A total and its parts with a segmented bar, category shares, changes and a period selector.";
 
 /// The card's width: Pink's settings column (720) inside its 32 px gutters.
 const WIDTH: f32 = layout::PAGE_MAX_WIDTH - 2. * 32.;

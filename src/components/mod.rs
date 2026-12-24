@@ -1,5 +1,4 @@
-//! Every component in the gallery, one file each, all drawn in Pink's design
-//! language with the [`crate::pink`] kit.
+//! Standalone Pink UI's component registry, using the shared design foundations.
 //!
 //! Each module exports `NAME`, `DESCRIPTION` and `story`, which builds its demo.
 
@@ -123,15 +122,16 @@ pub mod writing_assistant;
 
 /// Category order used in the gallery sidebar.
 pub const CATEGORIES: &[&str] = &[
-    "Chat",
-    "Agents",
-    "Code",
-    "Cards",
-    "Data display",
-    "Navigation",
-    "Buttons",
+    "Actions",
     "Inputs",
+    "Navigation",
+    "Content",
     "Feedback",
+    "Overlays",
+    "Data display",
+    "Compositions",
+    "Agent workflows",
+    "Developer tools",
 ];
 
 pub struct ComponentEntry {
@@ -142,341 +142,435 @@ pub struct ComponentEntry {
     pub story: fn(&mut Window, &mut App) -> AnyView,
 }
 
+/// A component's intended role in the independent library. This is a
+/// classification, not a claim of production or accessibility certification.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Collection {
+    Core,
+    Patterns,
+    Labs,
+}
+
+impl Collection {
+    pub const ALL: [Self; 3] = [Self::Core, Self::Patterns, Self::Labs];
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Core => "Core",
+            Self::Patterns => "Patterns",
+            Self::Labs => "Labs",
+        }
+    }
+}
+
+impl ComponentEntry {
+    /// Core: single-purpose building blocks. Patterns: reusable task flows.
+    /// Labs: specialized experiments and legacy application recipes.
+    /// Unclassified additions start in Labs until reviewed.
+    pub fn collection(&self) -> Collection {
+        match self.slug {
+            "attachment-thumb" | "button" | "code-block" | "combobox" | "date-range-picker"
+            | "dropzone" | "empty-state" | "file-badge" | "filter-menu" | "find-bar"
+            | "icon-button" | "image-lightbox" | "list-row" | "loaders" | "markdown-list"
+            | "menu-card" | "notice" | "otp-input" | "overlay-card" | "scroll-rail"
+            | "section-header" | "segmented-control" | "settings-parts" | "skeleton"
+            | "surface-toolbar" | "switch" | "tab-chip" | "toaster" | "trigger-chip" => {
+                Collection::Core
+            }
+            "agent-inbox"
+            | "agent-plan"
+            | "billing-schedule"
+            | "breakdown-chart"
+            | "change-summary"
+            | "cited-answer"
+            | "command-menu"
+            | "command-row"
+            | "comment-card"
+            | "comment-thread"
+            | "commit-history"
+            | "commit-row"
+            | "compact-breakdown"
+            | "data-table"
+            | "diff-header"
+            | "diff-rows"
+            | "diff-viewer"
+            | "email-draft"
+            | "experiment-card"
+            | "file-row"
+            | "file-tree"
+            | "integration-picker"
+            | "integration-settings"
+            | "kpi-chart"
+            | "markdown-message"
+            | "message-actions"
+            | "notification-stack"
+            | "profile-menu"
+            | "progress-tracker"
+            | "project-card"
+            | "project-row"
+            | "prompt-library"
+            | "reaction-bar"
+            | "settings-section"
+            | "setup-guide"
+            | "sidebar"
+            | "smart-recommendation"
+            | "stepper-form"
+            | "tab-bar"
+            | "terminal"
+            | "tips-panel"
+            | "usage-meter"
+            | "user-bubble"
+            | "writing-assistant" => Collection::Patterns,
+            "agent-cursors" | "agent-lanes" | "agent-row" | "agent-steering" | "agent-tree"
+            | "ai-answer" | "appearance-picker" | "approval-card" | "automation-editor"
+            | "autonomy-dial" | "chat-composer" | "comments-panel" | "composer-disc"
+            | "composer-pill" | "context-ring" | "context-window" | "decision-inbox"
+            | "delegate-board" | "git-actions" | "git-card" | "inline-diff" | "memory-panel"
+            | "message-badge" | "model-picker" | "overview-card" | "permission-request"
+            | "place-tab" | "pr-badge" | "question-card" | "queue-row" | "recovery-card"
+            | "row-card" | "settings-page" | "subagent-cards" | "terminal-tabs"
+            | "thinking-loader" | "thinking-state" | "tool-activity" | "tool-call-card"
+            | "trace-waterfall" | "welcome-screen" | "working-trailer" => Collection::Labs,
+            _ => Collection::Labs,
+        }
+    }
+}
+
 /// All components, in gallery order.
 pub static COMPONENTS: &[ComponentEntry] = &[
     ComponentEntry {
         slug: "ai-answer",
         name: ai_answer::NAME,
-        category: "Chat",
+        category: "Content",
         description: ai_answer::DESCRIPTION,
         story: ai_answer::story,
     },
     ComponentEntry {
         slug: "chat-composer",
         name: chat_composer::NAME,
-        category: "Chat",
+        category: "Inputs",
         description: chat_composer::DESCRIPTION,
         story: chat_composer::story,
     },
     ComponentEntry {
         slug: "trigger-chip",
         name: trigger_chip::NAME,
-        category: "Chat",
+        category: "Actions",
         description: trigger_chip::DESCRIPTION,
         story: trigger_chip::story,
     },
     ComponentEntry {
         slug: "message-badge",
         name: message_badge::NAME,
-        category: "Chat",
+        category: "Content",
         description: message_badge::DESCRIPTION,
         story: message_badge::story,
     },
     ComponentEntry {
         slug: "queue-row",
         name: queue_row::NAME,
-        category: "Chat",
+        category: "Compositions",
         description: queue_row::DESCRIPTION,
         story: queue_row::story,
     },
     ComponentEntry {
         slug: "composer-disc",
         name: composer_disc::NAME,
-        category: "Chat",
+        category: "Actions",
         description: composer_disc::DESCRIPTION,
         story: composer_disc::story,
     },
     ComponentEntry {
         slug: "composer-pill",
         name: composer_pill::NAME,
-        category: "Chat",
+        category: "Compositions",
         description: composer_pill::DESCRIPTION,
         story: composer_pill::story,
     },
     ComponentEntry {
         slug: "thinking-state",
         name: thinking_state::NAME,
-        category: "Chat",
+        category: "Feedback",
         description: thinking_state::DESCRIPTION,
         story: thinking_state::story,
     },
     ComponentEntry {
         slug: "writing-assistant",
         name: writing_assistant::NAME,
-        category: "Chat",
+        category: "Content",
         description: writing_assistant::DESCRIPTION,
         story: writing_assistant::story,
     },
     ComponentEntry {
         slug: "thinking-loader",
         name: thinking_loader::NAME,
-        category: "Chat",
+        category: "Feedback",
         description: thinking_loader::DESCRIPTION,
         story: thinking_loader::story,
     },
     ComponentEntry {
         slug: "working-trailer",
         name: working_trailer::NAME,
-        category: "Chat",
+        category: "Feedback",
         description: working_trailer::DESCRIPTION,
         story: working_trailer::story,
     },
     ComponentEntry {
         slug: "cited-answer",
         name: cited_answer::NAME,
-        category: "Chat",
+        category: "Content",
         description: cited_answer::DESCRIPTION,
         story: cited_answer::story,
     },
     ComponentEntry {
         slug: "comment-card",
         name: comment_card::NAME,
-        category: "Chat",
+        category: "Content",
         description: comment_card::DESCRIPTION,
         story: comment_card::story,
     },
     ComponentEntry {
         slug: "comment-thread",
         name: comment_thread::NAME,
-        category: "Chat",
+        category: "Content",
         description: comment_thread::DESCRIPTION,
         story: comment_thread::story,
     },
     ComponentEntry {
         slug: "comments-panel",
         name: comments_panel::NAME,
-        category: "Chat",
+        category: "Content",
         description: comments_panel::DESCRIPTION,
         story: comments_panel::story,
     },
     ComponentEntry {
         slug: "message-actions",
         name: message_actions::NAME,
-        category: "Chat",
+        category: "Actions",
         description: message_actions::DESCRIPTION,
         story: message_actions::story,
     },
     ComponentEntry {
         slug: "user-bubble",
         name: user_bubble::NAME,
-        category: "Chat",
+        category: "Content",
         description: user_bubble::DESCRIPTION,
         story: user_bubble::story,
     },
     ComponentEntry {
         slug: "model-picker",
         name: model_picker::NAME,
-        category: "Chat",
+        category: "Overlays",
         description: model_picker::DESCRIPTION,
         story: model_picker::story,
     },
     ComponentEntry {
         slug: "markdown-message",
         name: markdown_message::NAME,
-        category: "Chat",
+        category: "Content",
         description: markdown_message::DESCRIPTION,
         story: markdown_message::story,
     },
     ComponentEntry {
         slug: "markdown-list",
         name: markdown_list::NAME,
-        category: "Chat",
+        category: "Content",
         description: markdown_list::DESCRIPTION,
         story: markdown_list::story,
     },
     ComponentEntry {
         slug: "agent-cursors",
         name: agent_cursors::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: agent_cursors::DESCRIPTION,
         story: agent_cursors::story,
     },
     ComponentEntry {
         slug: "agent-inbox",
         name: agent_inbox::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: agent_inbox::DESCRIPTION,
         story: agent_inbox::story,
     },
     ComponentEntry {
         slug: "agent-lanes",
         name: agent_lanes::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: agent_lanes::DESCRIPTION,
         story: agent_lanes::story,
     },
     ComponentEntry {
         slug: "agent-plan",
         name: agent_plan::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: agent_plan::DESCRIPTION,
         story: agent_plan::story,
     },
     ComponentEntry {
         slug: "agent-steering",
         name: agent_steering::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: agent_steering::DESCRIPTION,
         story: agent_steering::story,
     },
     ComponentEntry {
         slug: "agent-tree",
         name: agent_tree::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: agent_tree::DESCRIPTION,
         story: agent_tree::story,
     },
     ComponentEntry {
         slug: "approval-card",
         name: approval_card::NAME,
-        category: "Agents",
+        category: "Overlays",
         description: approval_card::DESCRIPTION,
         story: approval_card::story,
     },
     ComponentEntry {
         slug: "question-card",
         name: question_card::NAME,
-        category: "Agents",
+        category: "Overlays",
         description: question_card::DESCRIPTION,
         story: question_card::story,
     },
     ComponentEntry {
         slug: "autonomy-dial",
         name: autonomy_dial::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: autonomy_dial::DESCRIPTION,
         story: autonomy_dial::story,
     },
     ComponentEntry {
         slug: "context-window",
         name: context_window::NAME,
-        category: "Agents",
+        category: "Data display",
         description: context_window::DESCRIPTION,
         story: context_window::story,
     },
     ComponentEntry {
         slug: "context-ring",
         name: context_ring::NAME,
-        category: "Agents",
+        category: "Data display",
         description: context_ring::DESCRIPTION,
         story: context_ring::story,
     },
     ComponentEntry {
         slug: "delegate-board",
         name: delegate_board::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: delegate_board::DESCRIPTION,
         story: delegate_board::story,
     },
     ComponentEntry {
         slug: "inline-diff",
         name: inline_diff::NAME,
-        category: "Agents",
+        category: "Developer tools",
         description: inline_diff::DESCRIPTION,
         story: inline_diff::story,
     },
     ComponentEntry {
         slug: "memory-panel",
         name: memory_panel::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: memory_panel::DESCRIPTION,
         story: memory_panel::story,
     },
     ComponentEntry {
         slug: "permission-request",
         name: permission_request::NAME,
-        category: "Agents",
+        category: "Overlays",
         description: permission_request::DESCRIPTION,
         story: permission_request::story,
     },
     ComponentEntry {
         slug: "tool-activity",
         name: tool_activity::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: tool_activity::DESCRIPTION,
         story: tool_activity::story,
     },
     ComponentEntry {
         slug: "tool-call-card",
         name: tool_call_card::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: tool_call_card::DESCRIPTION,
         story: tool_call_card::story,
     },
     ComponentEntry {
         slug: "file-badge",
         name: file_badge::NAME,
-        category: "Agents",
+        category: "Content",
         description: file_badge::DESCRIPTION,
         story: file_badge::story,
     },
     ComponentEntry {
         slug: "recovery-card",
         name: recovery_card::NAME,
-        category: "Agents",
+        category: "Feedback",
         description: recovery_card::DESCRIPTION,
         story: recovery_card::story,
     },
     ComponentEntry {
         slug: "trace-waterfall",
         name: trace_waterfall::NAME,
-        category: "Agents",
+        category: "Data display",
         description: trace_waterfall::DESCRIPTION,
         story: trace_waterfall::story,
     },
     ComponentEntry {
         slug: "automation-editor",
         name: automation_editor::NAME,
-        category: "Agents",
+        category: "Inputs",
         description: automation_editor::DESCRIPTION,
         story: automation_editor::story,
     },
     ComponentEntry {
         slug: "subagent-cards",
         name: subagent_cards::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: subagent_cards::DESCRIPTION,
         story: subagent_cards::story,
     },
     ComponentEntry {
         slug: "agent-row",
         name: agent_row::NAME,
-        category: "Agents",
+        category: "Agent workflows",
         description: agent_row::DESCRIPTION,
         story: agent_row::story,
     },
     ComponentEntry {
         slug: "row-card",
         name: row_card::NAME,
-        category: "Agents",
+        category: "Compositions",
         description: row_card::DESCRIPTION,
         story: row_card::story,
     },
     ComponentEntry {
         slug: "email-draft",
         name: email_draft::NAME,
-        category: "Cards",
+        category: "Content",
         description: email_draft::DESCRIPTION,
         story: email_draft::story,
     },
     ComponentEntry {
         slug: "project-card",
         name: project_card::NAME,
-        category: "Cards",
+        category: "Compositions",
         description: project_card::DESCRIPTION,
         story: project_card::story,
     },
     ComponentEntry {
         slug: "smart-recommendation",
         name: smart_recommendation::NAME,
-        category: "Cards",
+        category: "Compositions",
         description: smart_recommendation::DESCRIPTION,
         story: smart_recommendation::story,
     },
     ComponentEntry {
         slug: "tips-panel",
         name: tips_panel::NAME,
-        category: "Cards",
+        category: "Compositions",
         description: tips_panel::DESCRIPTION,
         story: tips_panel::story,
     },
@@ -532,21 +626,21 @@ pub static COMPONENTS: &[ComponentEntry] = &[
     ComponentEntry {
         slug: "attachment-thumb",
         name: attachment_thumb::NAME,
-        category: "Data display",
+        category: "Content",
         description: attachment_thumb::DESCRIPTION,
         story: attachment_thumb::story,
     },
     ComponentEntry {
         slug: "image-lightbox",
         name: image_lightbox::NAME,
-        category: "Data display",
+        category: "Content",
         description: image_lightbox::DESCRIPTION,
         story: image_lightbox::story,
     },
     ComponentEntry {
         slug: "menu-card",
         name: menu_card::NAME,
-        category: "Navigation",
+        category: "Overlays",
         description: menu_card::DESCRIPTION,
         story: menu_card::story,
     },
@@ -602,7 +696,7 @@ pub static COMPONENTS: &[ComponentEntry] = &[
     ComponentEntry {
         slug: "segmented-control",
         name: segmented_control::NAME,
-        category: "Navigation",
+        category: "Inputs",
         description: segmented_control::DESCRIPTION,
         story: segmented_control::story,
     },
@@ -623,7 +717,7 @@ pub static COMPONENTS: &[ComponentEntry] = &[
     ComponentEntry {
         slug: "icon-button",
         name: icon_button::NAME,
-        category: "Navigation",
+        category: "Actions",
         description: icon_button::DESCRIPTION,
         story: icon_button::story,
     },
@@ -686,14 +780,14 @@ pub static COMPONENTS: &[ComponentEntry] = &[
     ComponentEntry {
         slug: "button",
         name: button::NAME,
-        category: "Buttons",
+        category: "Actions",
         description: button::DESCRIPTION,
         story: button::story,
     },
     ComponentEntry {
         slug: "reaction-bar",
         name: reaction_bar::NAME,
-        category: "Buttons",
+        category: "Actions",
         description: reaction_bar::DESCRIPTION,
         story: reaction_bar::story,
     },
@@ -770,21 +864,21 @@ pub static COMPONENTS: &[ComponentEntry] = &[
     ComponentEntry {
         slug: "settings-page",
         name: settings_page::NAME,
-        category: "Inputs",
+        category: "Navigation",
         description: settings_page::DESCRIPTION,
         story: settings_page::story,
     },
     ComponentEntry {
         slug: "settings-section",
         name: settings_section::NAME,
-        category: "Inputs",
+        category: "Compositions",
         description: settings_section::DESCRIPTION,
         story: settings_section::story,
     },
     ComponentEntry {
         slug: "settings-parts",
         name: settings_parts::NAME,
-        category: "Inputs",
+        category: "Compositions",
         description: settings_parts::DESCRIPTION,
         story: settings_parts::story,
     },
@@ -805,14 +899,14 @@ pub static COMPONENTS: &[ComponentEntry] = &[
     ComponentEntry {
         slug: "overlay-card",
         name: overlay_card::NAME,
-        category: "Feedback",
+        category: "Overlays",
         description: overlay_card::DESCRIPTION,
         story: overlay_card::story,
     },
     ComponentEntry {
         slug: "decision-inbox",
         name: decision_inbox::NAME,
-        category: "Feedback",
+        category: "Overlays",
         description: decision_inbox::DESCRIPTION,
         story: decision_inbox::story,
     },
@@ -882,70 +976,70 @@ pub static COMPONENTS: &[ComponentEntry] = &[
     ComponentEntry {
         slug: "code-block",
         name: code_block::NAME,
-        category: "Code",
+        category: "Content",
         description: code_block::DESCRIPTION,
         story: code_block::story,
     },
     ComponentEntry {
         slug: "diff-rows",
         name: diff_rows::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: diff_rows::DESCRIPTION,
         story: diff_rows::story,
     },
     ComponentEntry {
         slug: "diff-viewer",
         name: diff_viewer::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: diff_viewer::DESCRIPTION,
         story: diff_viewer::story,
     },
     ComponentEntry {
         slug: "diff-header",
         name: diff_header::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: diff_header::DESCRIPTION,
         story: diff_header::story,
     },
     ComponentEntry {
         slug: "commit-history",
         name: commit_history::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: commit_history::DESCRIPTION,
         story: commit_history::story,
     },
     ComponentEntry {
         slug: "commit-row",
         name: commit_row::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: commit_row::DESCRIPTION,
         story: commit_row::story,
     },
     ComponentEntry {
         slug: "git-actions",
         name: git_actions::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: git_actions::DESCRIPTION,
         story: git_actions::story,
     },
     ComponentEntry {
         slug: "git-card",
         name: git_card::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: git_card::DESCRIPTION,
         story: git_card::story,
     },
     ComponentEntry {
         slug: "pr-badge",
         name: pr_badge::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: pr_badge::DESCRIPTION,
         story: pr_badge::story,
     },
     ComponentEntry {
         slug: "terminal",
         name: terminal::NAME,
-        category: "Code",
+        category: "Developer tools",
         description: terminal::DESCRIPTION,
         story: terminal::story,
     },

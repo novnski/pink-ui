@@ -21,7 +21,8 @@ use crate::{
 };
 
 pub const NAME: &str = "Section Header";
-pub const DESCRIPTION: &str = "PINK's sidebar section headers as a package the app pins: the quiet semibold group label whose chevron waits under the pointer, and a bottom shelf's header with its glyph on the title column, its count and the chevron ending on the time column";
+pub const DESCRIPTION: &str =
+    "A group heading with disclosure, optional icon and count, aligned with the surrounding rows.";
 
 const ICON_CHEVRON: &str = "icons/sidebar/alt-arrow-right.svg";
 const ICON_CHECK: &str = "icons/sidebar/check.svg";

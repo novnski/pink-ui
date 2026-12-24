@@ -52,7 +52,7 @@ pub mod review {
 }
 
 pub const NAME: &str = "Inline Diff";
-pub const DESCRIPTION: &str = "An agent's edits to a file as Pink's inline diff: old and new lines on red and green washes with the changed words marked, a review card under the edit in focus to keep or drop it with Y or N, and a footer that settles the rest and applies the review";
+pub const DESCRIPTION: &str = "A review pattern for changed lines with highlighted differences, keyboard choices and a final application step.";
 
 const ICON_NOTE: &str = "icons/inline-diff/chat-round-line.svg";
 const ICON_UNDO: &str = "icons/inline-diff/undo-left.svg";
